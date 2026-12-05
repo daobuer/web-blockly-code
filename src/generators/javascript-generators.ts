@@ -57,6 +57,18 @@ export function registerJavaScriptGenerators(): void {
     return `${kind} ${variableName(block)} = ${value};\n`;
   };
 
+  javascriptGenerator.forBlock.js_text_concat = (block) => {
+    // 逐段显式 String 转换，避免数字变量使用 + 时意外执行数学加法。
+    const segments: string[] = [];
+    let index = 0;
+    while (block.getInput(`SEGMENT${index}`)) {
+      const value = valueOr(block, `SEGMENT${index}`, "''", Order.COMMA);
+      segments.push(`String(${value})`);
+      index += 1;
+    }
+    return [`[${segments.join(', ')}].join('')`, Order.FUNCTION_CALL];
+  };
+
   javascriptGenerator.forBlock.js_array_create = (block) => {
     const items = [0, 1, 2]
       .filter((index) => block.getInputTargetBlock(`ITEM${index}`))

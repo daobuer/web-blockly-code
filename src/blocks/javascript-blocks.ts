@@ -1,11 +1,70 @@
 import * as Blockly from 'blockly';
+import {
+  createDynamicMutator,
+  initializeDynamicShape,
+  type DynamicItemBlock,
+} from './dynamic-mutator';
+
+/** 按当前文本段数量重建值输入；每个槽位都允许连接文本、变量或任意表达式。 */
+function updateTextConcatShape(this: DynamicItemBlock): void {
+  let existingIndex = 0;
+  while (this.getInput(`SEGMENT${existingIndex}`)) {
+    this.removeInput(`SEGMENT${existingIndex}`);
+    existingIndex += 1;
+  }
+  for (let index = 0; index < this.itemCount_; index += 1) {
+    this.appendValueInput(`SEGMENT${index}`)
+      .setCheck(null)
+      .appendField(`文本 / 变量 ${index + 1}`);
+  }
+}
 
 /**
  * JavaScript 基础积木定义。
  * 变量积木复用 Blockly 变量模型，确保“定义 / 读取 / 赋值”共享同一个变量身份。
  */
 export function defineJavaScriptBlocks(): void {
+  // 拼接积木使用可展开的迷你工作区增删文本段，并自动处理连接保存和撤销重做。
+  Blockly.Extensions.registerMutator(
+    'js_text_concat_mutator',
+    createDynamicMutator({
+      containerType: 'js_text_concat_container',
+      itemType: 'js_text_concat_item',
+      inputPrefix: 'SEGMENT',
+      defaultItemCount: 2,
+      updateShape: updateTextConcatShape,
+    }),
+    initializeDynamicShape,
+    ['js_text_concat_item'],
+  );
+
   Blockly.defineBlocksWithJsonArray([
+    {
+      type: 'js_text_concat',
+      message0: '拼接文本与变量',
+      output: 'String',
+      style: 'text_blocks',
+      mutator: 'js_text_concat_mutator',
+      tooltip: '点击齿轮添加或删除文本段；每段可连接文本、变量或表达式，最终按顺序转为字符串拼接。',
+    },
+    {
+      type: 'js_text_concat_container',
+      message0: '文本段列表',
+      message1: '%1',
+      args1: [{ type: 'input_statement', name: 'STACK' }],
+      style: 'text_blocks',
+      tooltip: '在下方增删文本段，关闭此面板后更新拼接积木。',
+      enableContextMenu: false,
+    },
+    {
+      type: 'js_text_concat_item',
+      message0: '文本段',
+      previousStatement: null,
+      nextStatement: null,
+      style: 'text_blocks',
+      tooltip: '拼接结果中的一个独立文本段。',
+      enableContextMenu: false,
+    },
     {
       type: 'js_variable_declare',
       message0: '定义 %1 变量 %2 初始值 %3',

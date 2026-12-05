@@ -517,6 +517,15 @@ button:disabled {
   stroke: rgb(206 208 199 / 70%);
 }
 
+/* 飞出面板关闭时同步隐藏独立 SVG 滚动条，打开后才允许其显示。 */
+.blocklyFlyoutScrollbar {
+  visibility: hidden;
+}
+
+.blockly-container.blockly-flyout-open .blocklyFlyoutScrollbar {
+  visibility: visible;
+}
+
 .blocklyZoom > image,
 .blocklyTrash > image {
   opacity: 0.6;

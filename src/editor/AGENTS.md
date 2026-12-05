@@ -4,7 +4,7 @@
 
 - `workspace.ts`：设置中文语言包，注册积木和生成器，注入 Blockly，载入/保存项目并生成代码。
 - `toolbox.ts`：声明分类工具箱与内置积木组合。
-- `theme.ts`：定义积木分类色、分类图标色、网格、滚动条与工具箱外观。
+- `theme.ts`：定义 DESIGN.md 指定的六种 RGB 积木分类色、分类图标色、网格、滚动条与工具箱外观。
 
 ## 工作区生命周期
 
@@ -19,5 +19,6 @@
 ## 性能与交互
 
 - 视口、滚动和 flyout 等 UI 事件不触发重新生成。
+- `ToolboxItemSelect` 单独维护容器上的 `blockly-flyout-open` 状态；CSS 默认隐藏 `blocklyFlyoutScrollbar`，仅打开分类时显示，修复关闭分类后滚动条残留。
 - 容器尺寸由 `ResizeObserver` 监听并调用 `Blockly.svgResize`。
 - 工具箱新增类型前必须先完成 blocks 与 generators 注册。

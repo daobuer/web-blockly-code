@@ -32,7 +32,7 @@ export const TOOLBOX: Blockly.utils.toolbox.ToolboxInfo = {
       block('math_number'),
       block('math_arithmetic'),
       block('text'),
-      block('text_join'),
+      block('js_text_concat'),
       block('logic_boolean'),
       block('controls_if'),
       block('logic_compare'),
@@ -78,6 +78,7 @@ export const TOOLBOX: Blockly.utils.toolbox.ToolboxInfo = {
       block('dom_remove_element'),
     ]),
     category('样式与事件', 'event_category', [
+      block('dom_css_class'),
       block('dom_set_style'),
       block('dom_remove_style'),
       block('dom_class'),

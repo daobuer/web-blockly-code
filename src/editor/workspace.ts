@@ -22,7 +22,7 @@ registerDomGenerators();
 
 /** 在指定容器中创建可缩放、可撤销、带分类工具箱的 Blockly 工作区。 */
 export function createBlocklyWorkspace(container: HTMLElement): Blockly.WorkspaceSvg {
-  return Blockly.inject(container, {
+  const workspace = Blockly.inject(container, {
     toolbox: TOOLBOX,
     theme: workbenchTheme,
     renderer: 'zelos',
@@ -36,6 +36,15 @@ export function createBlocklyWorkspace(container: HTMLElement): Blockly.Workspac
     zoom: { controls: true, wheel: true, startScale: 0.82, maxScale: 1.5, minScale: 0.35, pinch: true },
     move: { scrollbars: true, drag: true, wheel: false },
   });
+
+  // Blockly 关闭分类时可能只隐藏 flyout 内容而遗留滚动条。
+  // 用选中事件同步容器状态，CSS 会在关闭后立即隐藏滚动条，打开时恢复正常。
+  workspace.addChangeListener((event: Blockly.Events.Abstract) => {
+    if (event instanceof Blockly.Events.ToolboxItemSelect) {
+      container.classList.toggle('blockly-flyout-open', Boolean(event.newItem));
+    }
+  });
+  return workspace;
 }
 
 /**

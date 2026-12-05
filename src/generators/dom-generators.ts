@@ -61,6 +61,26 @@ export function registerDomGenerators(): void {
     return [`${element}?.${property}`, Order.MEMBER];
   };
 
+  javascriptGenerator.forBlock.dom_css_class = (block) => {
+    // CSS.escape 处理空格、数字开头等类名；属性字段则剔除会破坏规则结构的字符。
+    const rawClassName = String(block.getFieldValue('CLASS_NAME') ?? 'card').trim().replace(/^\./, '');
+    const className = quoted(rawClassName || 'blockly-style');
+    const declarations: string[] = [];
+    let index = 0;
+    while (block.getInput(`VALUE${index}`)) {
+      const rawProperty = String(block.getFieldValue(`PROPERTY${index}`) ?? 'color');
+      const property = rawProperty.trim().replace(/[^A-Za-z0-9_-]/g, '') || 'color';
+      const value = domValue(block, `VALUE${index}`, "''", Order.COMMA);
+      declarations.push(`${quoted(`${property}: `)} + String(${value}) + ${quoted(';')}`);
+      index += 1;
+    }
+
+    const ruleStart = `'.' + CSS.escape(${className}) + ${quoted(' {\n')}`;
+    const ruleBody = `[${declarations.join(', ')}].join(${quoted('\n')})`;
+    const cssText = `${ruleStart} + ${ruleBody} + ${quoted('\n}')}`;
+    return `(() => {\n  const style = document.createElement('style');\n  style.textContent = ${cssText};\n  document.head.append(style);\n})();\n`;
+  };
+
   javascriptGenerator.forBlock.dom_set_style = (block) => {
     const element = domValue(block, 'ELEMENT', 'document.body', Order.MEMBER);
     const property = quoted(block.getFieldValue('PROPERTY') ?? 'color');

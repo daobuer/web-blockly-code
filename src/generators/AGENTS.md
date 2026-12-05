@@ -6,8 +6,8 @@
 
 ## 实现规则
 
-- `javascript-generators.ts` 提供变量、数据结构、函数、JSON、控制台等生成逻辑。
-- `dom-generators.ts` 提供标准 DOM API 生成逻辑，不使用 jQuery 或模拟运行库。
+- `javascript-generators.ts` 提供变量、动态拼接、数据结构、函数、JSON、控制台等生成逻辑；拼接逐段使用 `String` 转换，避免数字被误做加法。
+- `dom-generators.ts` 提供标准 DOM API 生成逻辑，不使用 jQuery 或模拟运行库；动态 CSS 类通过 `CSS.escape` 处理类名，并以字符串连接构造规则，避免值表达式破坏模板字符串。
 - 空输入必须有合理默认值，例如数值 `0`、字符串 `""`、对象 `{}`、父元素 `document.body`。
 - 字符串字段通过 `javascriptGenerator.quote_` 转义，禁止未经转义直接拼入字符串字面量。
 - 操作数优先级使用 `Order` 明确标注，保证成员访问、调用、await 等表达式括号正确。
