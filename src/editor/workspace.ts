@@ -3,8 +3,10 @@ import * as zhHans from 'blockly/msg/zh-hans';
 import { javascriptGenerator } from 'blockly/javascript';
 import { defineJavaScriptBlocks } from '../blocks/javascript-blocks';
 import { defineDomBlocks } from '../blocks/dom-blocks';
+import { defineFunctionBlocks } from '../blocks/function-blocks';
 import { registerJavaScriptGenerators } from '../generators/javascript-generators';
 import { registerDomGenerators } from '../generators/dom-generators';
+import { registerFunctionGenerators } from '../generators/function-generators';
 import { TOOLBOX } from './toolbox';
 import { workbenchTheme } from './theme';
 
@@ -17,8 +19,10 @@ for (const [key, message] of Object.entries(zhHans)) {
 Blockly.setLocale(localeMessages);
 defineJavaScriptBlocks();
 defineDomBlocks();
+defineFunctionBlocks();
 registerJavaScriptGenerators();
 registerDomGenerators();
+registerFunctionGenerators();
 
 /** 在指定容器中创建可缩放、可撤销、带分类工具箱的 Blockly 工作区。 */
 export function createBlocklyWorkspace(container: HTMLElement): Blockly.WorkspaceSvg {
@@ -59,6 +63,8 @@ export function generateWorkspaceCode(workspace: Blockly.Workspace): string {
       .map((block) => String(block.getFieldValue('NAME'))),
   );
   const generated = javascriptGenerator.workspaceToCode(workspace);
+  // Blockly 13 在通过变量 ID 反查生成名称前需要显式绑定当前工作区的变量表。
+  javascriptGenerator.nameDB_?.setVariableMap(workspace.getVariableMap());
   const implicitVariables = workspace.getVariableMap().getVariablesOfType('')
     .filter((variable) => !declaredVariableIds.has(variable.getId()))
     .map((variable) => javascriptGenerator.getVariableName(variable.getId()));

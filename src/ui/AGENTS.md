@@ -20,3 +20,5 @@
 ## 样式
 
 样式集中在 `src/index.css`，按品牌栏、工作台、Blockly、预览、控制台、对话框和响应式分组，并保留中文注释。图标采用 Lucide，不用 Emoji 代替界面图标。
+
+所有应用对话框使用 `ant-modal`、`ant-modal-content/header/body/footer` 与 `ant-btn` 语义，统一 Ant Design Basic Modal 的 8px 圆角、标题、关闭按钮、45% 黑遮罩和右对齐操作区；不得恢复旧实验卡片结构。

@@ -492,13 +492,15 @@ button:disabled {
   border-right: 1px solid rgb(222 223 216 / 75%);
 }
 
+.blocklyToolboxCategory,
 .blocklyTreeRow {
-  height: auto;
-  min-height: 34px;
+  box-sizing: border-box;
+  height: 32px;
+  min-height: 32px;
   margin: 2px 8px;
   padding: 0 8px;
   border-radius: 6px;
-  line-height: 34px;
+  line-height: 28px;
 }
 
 .blocklyTreeRow:hover {
@@ -909,100 +911,137 @@ button:disabled {
   background: #dadbd4;
 }
 
-/* 原生对话框统一为居中实验卡片，遮罩保持背景可辨但不可操作。 */
+/* Ant Design Basic Modal：原生 dialog 提供可访问性，内部结构复刻 AntD 视觉层级。 */
 .app-dialog {
   position: fixed;
-  width: min(400px, calc(100vw - 32px));
+  width: min(520px, calc(100vw - 32px));
+  max-height: calc(100vh - 64px);
   margin: auto;
-  padding: 28px;
-  border: 1px solid var(--line);
-  border-radius: 14px;
-  background: #fff;
-  color: var(--ink);
-  box-shadow: 0 24px 80px rgb(24 29 23 / 20%);
+  padding: 0;
+  overflow: visible;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: rgb(0 0 0 / 88%);
 }
 
 .app-dialog::backdrop {
-  background: rgb(26 31 25 / 38%);
-  backdrop-filter: blur(2px);
+  background: rgb(0 0 0 / 45%);
 }
 
-.dialog-close {
+.ant-modal-content {
+  position: relative;
+  overflow: hidden;
+  border-radius: 8px;
+  background: #fff;
+  box-shadow: 0 6px 16px 0 rgb(0 0 0 / 8%), 0 3px 6px -4px rgb(0 0 0 / 12%), 0 9px 28px 8px rgb(0 0 0 / 5%);
+}
+
+.ant-modal-header {
+  padding: 20px 48px 0 24px;
+  background: #fff;
+}
+
+.ant-modal-title {
+  margin: 0;
+  color: rgb(0 0 0 / 88%);
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+.ant-modal-close {
   position: absolute;
-  top: 12px;
-  right: 12px;
+  z-index: 1;
+  top: 17px;
+  right: 17px;
   display: grid;
   place-items: center;
-  width: 28px;
-  height: 28px;
+  width: 22px;
+  height: 22px;
+  padding: 0;
   border: 0;
-  border-radius: 6px;
+  border-radius: 4px;
   background: transparent;
-  color: #8b9086;
+  color: rgb(0 0 0 / 45%);
   cursor: pointer;
+  transition: color 150ms ease-out, background-color 150ms ease-out;
 }
 
-.dialog-close:hover {
-  background: #f2f2ed;
+.ant-modal-close:hover {
+  background: rgb(0 0 0 / 6%);
+  color: rgb(0 0 0 / 88%);
 }
 
-.dialog-close svg {
+.ant-modal-close svg {
   width: 16px;
   height: 16px;
 }
 
-.dialog-symbol {
-  display: grid;
-  place-items: center;
-  width: 42px;
-  height: 42px;
-  margin-bottom: 18px;
-  border-radius: 10px;
-  background: #e9f3ed;
-  color: var(--success);
+.ant-modal-body {
+  max-height: calc(100vh - 220px);
+  padding: 20px 24px 24px;
+  overflow-y: auto;
+  font-size: 14px;
+  line-height: 1.5715;
 }
 
-.dialog-symbol.warning {
-  background: #fff0eb;
-  color: var(--signal);
-}
-
-.dialog-symbol svg {
-  width: 20px;
-  height: 20px;
-}
-
-.app-dialog h2 {
-  margin: 0 0 10px;
-  font-size: 18px;
-  font-weight: 650;
-}
-
-.app-dialog > p:not(.dialog-eyebrow) {
+.ant-modal-body > p {
   margin: 0;
-  color: var(--muted);
-  font-size: 12px;
-  line-height: 1.8;
 }
 
-.dialog-actions {
+.ant-modal-footer {
   display: flex;
   justify-content: flex-end;
   gap: 8px;
-  margin-top: 24px;
+  padding: 0 24px 20px;
+  background: #fff;
 }
 
-/* 使用指南：编号步骤与快捷键组成一张简短操作说明。 */
+/* AntD 按钮：固定高度、水平内边距和主次按钮反馈。 */
+.ant-btn {
+  height: 32px;
+  padding: 4px 15px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 1.5715;
+  cursor: pointer;
+  transition: border-color 150ms ease-out, color 150ms ease-out, background-color 150ms ease-out, box-shadow 150ms ease-out;
+}
+
+.ant-btn-default {
+  border-color: #d9d9d9;
+  background: #fff;
+  color: rgb(0 0 0 / 88%);
+  box-shadow: 0 2px 0 rgb(0 0 0 / 2%);
+}
+
+.ant-btn-default:hover {
+  border-color: #1677ff;
+  color: #1677ff;
+}
+
+.ant-btn-primary {
+  border-color: #1677ff;
+  background: #1677ff;
+  color: #fff;
+  box-shadow: 0 2px 0 rgb(5 145 255 / 10%);
+}
+
+.ant-btn-primary:hover {
+  background: #4096ff;
+}
+
+.ant-btn:focus-visible {
+  outline: 3px solid rgb(22 119 255 / 20%);
+  outline-offset: 1px;
+}
+
+/* 使用指南沿用 AntD 内容区，只保留步骤列表自身的排版。 */
 .guide-dialog {
-  width: min(470px, calc(100vw - 32px));
-}
-
-.dialog-eyebrow {
-  margin: 0 0 5px;
-  color: var(--signal);
-  font-family: var(--mono);
-  font-size: 9px;
-  letter-spacing: 0.12em;
+  width: min(520px, calc(100vw - 32px));
 }
 
 .guide-list {

@@ -8,7 +8,7 @@ export const workbenchTheme = Blockly.Theme.defineTheme('workbench', {
   base: Blockly.Themes.Classic,
   blockStyles: {
     logic_blocks: { colourPrimary: 'rgb(39, 120, 232)' },
-    loop_blocks: { colourPrimary: 'rgb(248, 104, 33)' },
+    loop_blocks: { colourPrimary: 'rgb(39, 120, 232)' },
     math_blocks: { colourPrimary: 'rgb(39, 120, 232)' },
     text_blocks: { colourPrimary: 'rgb(204, 73, 204)' },
     list_blocks: { colourPrimary: 'rgb(255, 147, 0)' },
@@ -25,6 +25,7 @@ export const workbenchTheme = Blockly.Theme.defineTheme('workbench', {
   categoryStyles: {
     javascript_category: { colour: 'rgb(39, 120, 232)' },
     data_category: { colour: 'rgb(255, 147, 0)' },
+    text_category: { colour: 'rgb(204, 73, 204)' },
     function_category: { colour: 'rgb(204, 73, 204)' },
     dom_category: { colour: 'rgb(44, 191, 44)' },
     event_category: { colour: 'rgb(248, 104, 33)' },

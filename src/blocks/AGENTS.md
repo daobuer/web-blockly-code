@@ -6,9 +6,10 @@
 
 ## 文件
 
-- `javascript-blocks.ts`：let/const 声明、动态文本拼接、数组、对象、属性读写、数组成员操作、函数定义/调用/返回、参数引用、JSON 和控制台等。
+- `javascript-blocks.ts`：let/const 声明、null/undefined、动态文本拼接、动态数组、动态对象、属性读写、数组成员操作、JSON 和控制台等。
+- `function-blocks.ts`：配置式函数参数、函数定义/表达式/调用、局部参数读取，以及区分自身方法与原型方法的动态链式调用。
 - `dom-blocks.ts`：元素创建/查询、内容、属性、动态 CSS 类、内联样式、类名、插入、删除、事件绑定与事件对象操作。
-- `dynamic-mutator.ts`：文本段和 CSS 样式项共用的动态 Mutator，负责增删子项、恢复输入连接、XML/JSON 数量持久化及数量上限保护。
+- `dynamic-mutator.ts`：文本、数组、对象、调用参数、链式层级和 CSS 样式项共用的动态 Mutator，负责增删子项、恢复输入连接、XML/JSON 数量持久化及数量上限保护。
 
 ## 约定
 

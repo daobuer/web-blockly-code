@@ -2,6 +2,7 @@ import * as Blockly from 'blockly';
 import {
   createDynamicMutator,
   initializeDynamicShape,
+  registerMutatorOnce,
   type DynamicItemBlock,
 } from './dynamic-mutator';
 
@@ -30,7 +31,7 @@ function updateCssClassShape(this: DynamicItemBlock): void {
 /** DOM 积木定义：字段负责配置，值输入负责接收元素或任意 JavaScript 表达式。 */
 export function defineDomBlocks(): void {
   // CSS 类与文本拼接共用动态 Mutator，但每个样式项额外包含可编辑的属性名字段。
-  Blockly.Extensions.registerMutator(
+  registerMutatorOnce(
     'dom_css_class_mutator',
     createDynamicMutator({
       containerType: 'dom_css_class_container',

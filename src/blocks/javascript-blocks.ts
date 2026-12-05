@@ -2,6 +2,7 @@ import * as Blockly from 'blockly';
 import {
   createDynamicMutator,
   initializeDynamicShape,
+  registerMutatorOnce,
   type DynamicItemBlock,
 } from './dynamic-mutator';
 
@@ -19,13 +20,45 @@ function updateTextConcatShape(this: DynamicItemBlock): void {
   }
 }
 
+/** 数组形状只负责元素值输入，元素数量完全由 Mutator 中的子项决定。 */
+function updateArrayShape(this: DynamicItemBlock): void {
+  let existingIndex = 0;
+  while (this.getInput(`ITEM${existingIndex}`)) {
+    this.removeInput(`ITEM${existingIndex}`);
+    existingIndex += 1;
+  }
+  for (let index = 0; index < this.itemCount_; index += 1) {
+    this.appendValueInput(`ITEM${index}`).setCheck(null).appendField(`元素 ${index + 1}`);
+  }
+}
+
+/** 重建对象属性输入前保留键名，避免增删属性后覆盖用户已经填写的内容。 */
+function updateObjectShape(this: DynamicItemBlock): void {
+  const existingKeys: string[] = [];
+  let existingIndex = 0;
+  while (this.getInput(`VALUE${existingIndex}`)) {
+    existingKeys.push(String(this.getFieldValue(`KEY${existingIndex}`) ?? ''));
+    this.removeInput(`VALUE${existingIndex}`);
+    existingIndex += 1;
+  }
+  const defaultKeys = ['name', 'value'];
+  for (let index = 0; index < this.itemCount_; index += 1) {
+    const key = existingKeys[index] ?? defaultKeys[index] ?? `key${index + 1}`;
+    this.appendValueInput(`VALUE${index}`)
+      .setCheck(null)
+      .appendField('属性')
+      .appendField(new Blockly.FieldTextInput(key), `KEY${index}`)
+      .appendField('值');
+  }
+}
+
 /**
  * JavaScript 基础积木定义。
  * 变量积木复用 Blockly 变量模型，确保“定义 / 读取 / 赋值”共享同一个变量身份。
  */
 export function defineJavaScriptBlocks(): void {
   // 拼接积木使用可展开的迷你工作区增删文本段，并自动处理连接保存和撤销重做。
-  Blockly.Extensions.registerMutator(
+  registerMutatorOnce(
     'js_text_concat_mutator',
     createDynamicMutator({
       containerType: 'js_text_concat_container',
@@ -36,6 +69,33 @@ export function defineJavaScriptBlocks(): void {
     }),
     initializeDynamicShape,
     ['js_text_concat_item'],
+  );
+
+  registerMutatorOnce(
+    'js_array_create_mutator',
+    createDynamicMutator({
+      containerType: 'js_array_create_container',
+      itemType: 'js_array_create_item',
+      inputPrefix: 'ITEM',
+      defaultItemCount: 3,
+      minimumItemCount: 0,
+      updateShape: updateArrayShape,
+    }),
+    initializeDynamicShape,
+    ['js_array_create_item'],
+  );
+  registerMutatorOnce(
+    'js_object_create_mutator',
+    createDynamicMutator({
+      containerType: 'js_object_create_container',
+      itemType: 'js_object_create_item',
+      inputPrefix: 'VALUE',
+      defaultItemCount: 2,
+      minimumItemCount: 0,
+      updateShape: updateObjectShape,
+    }),
+    initializeDynamicShape,
+    ['js_object_create_item'],
   );
 
   Blockly.defineBlocksWithJsonArray([
@@ -82,20 +142,46 @@ export function defineJavaScriptBlocks(): void {
       ],
       previousStatement: null,
       nextStatement: null,
-      style: 'variable_blocks',
+      style: 'logic_blocks',
       tooltip: '使用 let 或 const 声明一个 JavaScript 变量。',
     },
     {
+      type: 'js_primitive_undefined',
+      message0: 'undefined',
+      output: null,
+      style: 'logic_blocks',
+      tooltip: 'JavaScript 原始值 undefined，可表示尚未赋值或不存在的结果。',
+    },
+    {
+      type: 'js_primitive_null',
+      message0: 'null',
+      output: null,
+      style: 'logic_blocks',
+      tooltip: 'JavaScript 原始值 null，可表示明确的空值。',
+    },
+    {
       type: 'js_array_create',
-      message0: '创建数组 [ %1 , %2 , %3 ]',
-      args0: [
-        { type: 'input_value', name: 'ITEM0' },
-        { type: 'input_value', name: 'ITEM1' },
-        { type: 'input_value', name: 'ITEM2' },
-      ],
+      message0: '创建数组',
       output: 'Array',
       style: 'list_blocks',
-      tooltip: '创建最多包含三个初始元素的数组；空槽位不会写入数组。',
+      mutator: 'js_array_create_mutator',
+      tooltip: '点击齿轮增删数组元素；每个元素都可以连接变量、对象或其他表达式。',
+    },
+    {
+      type: 'js_array_create_container',
+      message0: '数组元素列表',
+      message1: '%1',
+      args1: [{ type: 'input_statement', name: 'STACK' }],
+      style: 'list_blocks',
+      enableContextMenu: false,
+    },
+    {
+      type: 'js_array_create_item',
+      message0: '数组元素',
+      previousStatement: null,
+      nextStatement: null,
+      style: 'list_blocks',
+      enableContextMenu: false,
     },
     {
       type: 'js_array_push',
@@ -111,18 +197,27 @@ export function defineJavaScriptBlocks(): void {
     },
     {
       type: 'js_object_create',
-      message0: '创建对象 %1 键 %2 值 %3 %4 键 %5 值 %6',
-      args0: [
-        { type: 'input_dummy' },
-        { type: 'field_input', name: 'KEY0', text: 'name' },
-        { type: 'input_value', name: 'VALUE0' },
-        { type: 'input_dummy' },
-        { type: 'field_input', name: 'KEY1', text: 'value' },
-        { type: 'input_value', name: 'VALUE1' },
-      ],
+      message0: '创建对象',
       output: 'Object',
       style: 'object_blocks',
-      tooltip: '创建包含两个属性的对象；没有连接值的属性会被忽略。',
+      mutator: 'js_object_create_mutator',
+      tooltip: '点击齿轮增删属性；每个属性都有独立键名和值输入，值可以连接变量或函数表达式。',
+    },
+    {
+      type: 'js_object_create_container',
+      message0: '对象属性列表',
+      message1: '%1',
+      args1: [{ type: 'input_statement', name: 'STACK' }],
+      style: 'object_blocks',
+      enableContextMenu: false,
+    },
+    {
+      type: 'js_object_create_item',
+      message0: '对象属性',
+      previousStatement: null,
+      nextStatement: null,
+      style: 'object_blocks',
+      enableContextMenu: false,
     },
     {
       type: 'js_object_get',
@@ -147,61 +242,6 @@ export function defineJavaScriptBlocks(): void {
       nextStatement: null,
       style: 'object_blocks',
       tooltip: '通过方括号语法新增或修改对象属性。',
-    },
-    {
-      type: 'js_function_define',
-      message0: '定义函数 %1 参数（逗号分隔）%2',
-      args0: [
-        { type: 'field_input', name: 'NAME', text: 'myFunction' },
-        { type: 'field_input', name: 'PARAMS', text: 'value' },
-      ],
-      message1: '执行 %1',
-      args1: [{ type: 'input_statement', name: 'DO' }],
-      message2: '返回（可选）%1',
-      args2: [{ type: 'input_value', name: 'RETURN' }],
-      previousStatement: null,
-      nextStatement: null,
-      style: 'function_blocks',
-      tooltip: '定义普通 JavaScript 函数，可填写多个以英文逗号分隔的参数。',
-    },
-    {
-      type: 'js_function_call',
-      message0: '调用函数 %1 参数（逗号分隔表达式）%2',
-      args0: [
-        { type: 'field_input', name: 'NAME', text: 'myFunction' },
-        { type: 'field_input', name: 'ARGS', text: '' },
-      ],
-      previousStatement: null,
-      nextStatement: null,
-      style: 'function_blocks',
-      tooltip: '调用函数并忽略返回值。参数框适合填写变量名或简单表达式。',
-    },
-    {
-      type: 'js_function_call_value',
-      message0: '调用函数 %1 参数 %2 并取得结果',
-      args0: [
-        { type: 'field_input', name: 'NAME', text: 'myFunction' },
-        { type: 'field_input', name: 'ARGS', text: '' },
-      ],
-      output: null,
-      style: 'function_blocks',
-      tooltip: '调用函数并把返回值作为表达式使用。',
-    },
-    {
-      type: 'js_return',
-      message0: '返回 %1',
-      args0: [{ type: 'input_value', name: 'VALUE' }],
-      previousStatement: null,
-      style: 'function_blocks',
-      tooltip: '从当前函数返回一个值。',
-    },
-    {
-      type: 'js_parameter_get',
-      message0: '读取函数参数 %1',
-      args0: [{ type: 'field_input', name: 'NAME', text: 'value' }],
-      output: null,
-      style: 'function_blocks',
-      tooltip: '读取当前函数的一个参数，名称需与函数定义中的参数一致。',
     },
     {
       type: 'js_console',
@@ -240,8 +280,9 @@ export function defineJavaScriptBlocks(): void {
       args1: [{ type: 'input_statement', name: 'DO' }],
       previousStatement: null,
       nextStatement: null,
-      style: 'function_blocks',
+      style: 'logic_blocks',
       tooltip: '使用 setTimeout 延迟执行一组操作。',
     },
   ]);
+
 }

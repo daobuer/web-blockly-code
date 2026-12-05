@@ -1,21 +1,6 @@
 import * as Blockly from 'blockly';
 import { javascriptGenerator, Order } from 'blockly/javascript';
-
-/** 常用 JavaScript 保留字，避免函数字段生成无法解析的参数名。 */
-const RESERVED_WORDS = new Set([
-  'await', 'break', 'case', 'catch', 'class', 'const', 'continue', 'debugger',
-  'default', 'delete', 'do', 'else', 'export', 'extends', 'finally', 'for',
-  'function', 'if', 'import', 'in', 'instanceof', 'let', 'new', 'return',
-  'static', 'super', 'switch', 'this', 'throw', 'try', 'typeof', 'var',
-  'void', 'while', 'with', 'yield',
-]);
-
-/** 将积木文本字段转换为稳定、合法的 JavaScript 标识符。 */
-function toIdentifier(value: string, fallback: string): string {
-  const cleaned = value.trim().replace(/[^A-Za-z0-9_$]/g, '_');
-  const withValidStart = /^[A-Za-z_$]/.test(cleaned) ? cleaned : `_${cleaned}`;
-  return !withValidStart || RESERVED_WORDS.has(withValidStart) ? fallback : withValidStart;
-}
+import { registerFunctionGenerators } from './function-generators';
 
 /** 读取值输入；未连接积木时使用符合当前表达式的默认值。 */
 function valueOr(
@@ -31,22 +16,6 @@ function valueOr(
 function variableName(block: Blockly.Block): string {
   const variableId = String(block.getFieldValue('NAME') ?? 'value');
   return javascriptGenerator.getVariableName(variableId);
-}
-
-/** 函数定义和两类调用积木共用同一套函数名生成规则。 */
-function functionName(block: Blockly.Block): string {
-  const rawName = String(block.getFieldValue('NAME') ?? 'myFunction');
-  return javascriptGenerator.getProcedureName(rawName || 'myFunction');
-}
-
-/** 解析函数参数字段，并剔除空参数和重复参数。 */
-function parameterList(block: Blockly.Block): string {
-  const rawParameters = String(block.getFieldValue('PARAMS') ?? '');
-  const names = rawParameters
-    .split(',')
-    .map((name, index) => toIdentifier(name, `param${index + 1}`))
-    .filter((name, index, allNames) => name && allNames.indexOf(name) === index);
-  return names.join(', ');
 }
 
 /** 注册 JavaScript 基础积木对应的代码生成器。 */
@@ -69,10 +38,17 @@ export function registerJavaScriptGenerators(): void {
     return [`[${segments.join(', ')}].join('')`, Order.FUNCTION_CALL];
   };
 
+  javascriptGenerator.forBlock.js_primitive_undefined = () => ['undefined', Order.ATOMIC];
+  javascriptGenerator.forBlock.js_primitive_null = () => ['null', Order.ATOMIC];
+
   javascriptGenerator.forBlock.js_array_create = (block) => {
-    const items = [0, 1, 2]
-      .filter((index) => block.getInputTargetBlock(`ITEM${index}`))
-      .map((index) => valueOr(block, `ITEM${index}`, 'null'));
+    // 按配置槽位生成元素，空槽位也保留为 undefined，确保数组长度与配置一致。
+    const items: string[] = [];
+    let index = 0;
+    while (block.getInput(`ITEM${index}`)) {
+      items.push(valueOr(block, `ITEM${index}`, 'undefined', Order.COMMA));
+      index += 1;
+    }
     return [`[${items.join(', ')}]`, Order.ATOMIC];
   };
 
@@ -83,12 +59,14 @@ export function registerJavaScriptGenerators(): void {
   };
 
   javascriptGenerator.forBlock.js_object_create = (block) => {
-    const properties = [0, 1]
-      .filter((index) => block.getInputTargetBlock(`VALUE${index}`))
-      .map((index) => {
-        const key = javascriptGenerator.quote_(String(block.getFieldValue(`KEY${index}`) ?? `key${index}`));
-        return `${key}: ${valueOr(block, `VALUE${index}`, 'null')}`;
-      });
+    // 每个动态属性独立生成键值对，函数表达式因此可以直接成为对象自身方法。
+    const properties: string[] = [];
+    let index = 0;
+    while (block.getInput(`VALUE${index}`)) {
+      const key = javascriptGenerator.quote_(String(block.getFieldValue(`KEY${index}`) ?? `key${index}`));
+      properties.push(`${key}: ${valueOr(block, `VALUE${index}`, 'undefined', Order.COMMA)}`);
+      index += 1;
+    }
     return [`{ ${properties.join(', ')} }`, Order.ATOMIC];
   };
 
@@ -103,34 +81,6 @@ export function registerJavaScriptGenerators(): void {
     const key = javascriptGenerator.quote_(String(block.getFieldValue('KEY') ?? 'name'));
     const value = valueOr(block, 'VALUE', 'null');
     return `${object}[${key}] = ${value};\n`;
-  };
-
-  javascriptGenerator.forBlock.js_function_define = (block) => {
-    const name = functionName(block);
-    const parameters = parameterList(block);
-    const statements = javascriptGenerator.statementToCode(block, 'DO');
-    const returnValue = block.getInputTargetBlock('RETURN')
-      ? `${javascriptGenerator.INDENT}return ${valueOr(block, 'RETURN', 'undefined')};\n`
-      : '';
-    return `function ${name}(${parameters}) {\n${statements}${returnValue}}\n`;
-  };
-
-  const generateCall = (block: Blockly.Block): string => {
-    const args = String(block.getFieldValue('ARGS') ?? '').trim();
-    return `${functionName(block)}(${args})`;
-  };
-
-  javascriptGenerator.forBlock.js_function_call = (block) => `${generateCall(block)};\n`;
-  javascriptGenerator.forBlock.js_function_call_value = (block) => [generateCall(block), Order.FUNCTION_CALL];
-
-  javascriptGenerator.forBlock.js_return = (block) => {
-    const value = valueOr(block, 'VALUE', 'undefined');
-    return `return ${value};\n`;
-  };
-
-  javascriptGenerator.forBlock.js_parameter_get = (block) => {
-    const name = toIdentifier(String(block.getFieldValue('NAME') ?? 'value'), 'param1');
-    return [name, Order.ATOMIC];
   };
 
   javascriptGenerator.forBlock.js_console = (block) => {
@@ -149,4 +99,7 @@ export function registerJavaScriptGenerators(): void {
     const statements = javascriptGenerator.statementToCode(block, 'DO');
     return `setTimeout(() => {\n${statements}}, ${delay});\n`;
   };
+
+  // 函数相关生成规则独立维护，局部参数与链式调用不会分散在基础数据逻辑中。
+  registerFunctionGenerators();
 }

@@ -105,24 +105,29 @@ export const APP_TEMPLATE = `
     </footer>
   </div>
 
-  <dialog class="app-dialog" id="clear-dialog">
-    <button class="dialog-close" data-close-dialog="clear-dialog" aria-label="关闭"><i data-lucide="x"></i></button>
-    <div class="dialog-symbol warning"><i data-lucide="trash-2"></i></div>
-    <h2>清空整个工作区？</h2>
-    <p>当前积木会被移除，本地自动保存也将同步更新。你可以继续使用撤销操作恢复。</p>
-    <div class="dialog-actions"><button class="button button-secondary" data-close-dialog="clear-dialog">取消</button><button class="button button-danger" id="confirm-clear-button">确认清空</button></div>
+  <dialog class="app-dialog ant-modal" id="clear-dialog" aria-labelledby="clear-dialog-title">
+    <div class="ant-modal-content">
+      <button class="ant-modal-close" data-close-dialog="clear-dialog" aria-label="关闭"><i data-lucide="x"></i></button>
+      <div class="ant-modal-header"><h2 class="ant-modal-title" id="clear-dialog-title">清空整个工作区？</h2></div>
+      <div class="ant-modal-body"><p>当前积木会被移除，本地自动保存也将同步更新。你可以继续使用撤销操作恢复。</p></div>
+      <div class="ant-modal-footer"><button class="ant-btn ant-btn-default" data-close-dialog="clear-dialog">取消</button><button class="ant-btn ant-btn-primary" id="confirm-clear-button">确认清空</button></div>
+    </div>
   </dialog>
 
-  <dialog class="app-dialog guide-dialog" id="help-dialog">
-    <button class="dialog-close" data-close-dialog="help-dialog" aria-label="关闭"><i data-lucide="x"></i></button>
-    <div class="dialog-symbol"><i data-lucide="book-open"></i></div>
-    <p class="dialog-eyebrow">QUICK START</p><h2>三步完成一个互动页面</h2>
-    <ol class="guide-list">
-      <li><span>01</span><div><strong>创建与保存元素</strong><p>在「DOM 元素」中创建元素，并用变量保存，方便后续修改。</p></div></li>
-      <li><span>02</span><div><strong>连接样式和事件</strong><p>设置 CSS、文本和类名，再把事件处理积木连接到程序。</p></div></li>
-      <li><span>03</span><div><strong>插入页面并运行</strong><p>不要忘记使用「追加子元素」。结果、代码与日志会实时更新。</p></div></li>
-    </ol>
-    <div class="shortcut-row"><span>运行程序</span><kbd>Ctrl / ⌘</kbd><b>+</b><kbd>Enter</kbd></div>
+  <dialog class="app-dialog ant-modal guide-dialog" id="help-dialog" aria-labelledby="help-dialog-title">
+    <div class="ant-modal-content">
+      <button class="ant-modal-close" data-close-dialog="help-dialog" aria-label="关闭"><i data-lucide="x"></i></button>
+      <div class="ant-modal-header"><h2 class="ant-modal-title" id="help-dialog-title">三步完成一个互动页面</h2></div>
+      <div class="ant-modal-body">
+        <ol class="guide-list">
+          <li><span>01</span><div><strong>创建与保存元素</strong><p>在「DOM 元素」中创建元素，并用变量保存，方便后续修改。</p></div></li>
+          <li><span>02</span><div><strong>连接样式和事件</strong><p>设置 CSS、文本和类名，再把事件处理积木连接到程序。</p></div></li>
+          <li><span>03</span><div><strong>插入页面并运行</strong><p>不要忘记使用「追加子元素」。结果、代码与日志会实时更新。</p></div></li>
+        </ol>
+        <div class="shortcut-row"><span>运行程序</span><kbd>Ctrl / ⌘</kbd><b>+</b><kbd>Enter</kbd></div>
+      </div>
+      <div class="ant-modal-footer"><button class="ant-btn ant-btn-primary" data-close-dialog="help-dialog">知道了</button></div>
+    </div>
   </dialog>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 `;

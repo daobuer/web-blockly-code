@@ -11,6 +11,18 @@ interface MutatorItemBlock extends Blockly.BlockSvg {
   valueConnection_: Blockly.Connection | null;
 }
 
+/** 热更新可能重复执行模块初始化，已注册的扩展直接复用，避免 Blockly 抛出重复注册错误。 */
+export function registerMutatorOnce(
+  name: string,
+  mixin: Parameters<typeof Blockly.Extensions.registerMutator>[1],
+  helper: Parameters<typeof Blockly.Extensions.registerMutator>[2],
+  itemTypes: string[],
+): void {
+  if (!Blockly.Extensions.isRegistered(name)) {
+    Blockly.Extensions.registerMutator(name, mixin, helper, itemTypes);
+  }
+}
+
 /** 创建动态积木时可复用的结构、输入命名和项目数量约束。 */
 interface DynamicMutatorOptions {
   containerType: string;
@@ -118,6 +130,7 @@ export function createDynamicMutator(options: DynamicMutatorOptions) {
 
 /** 在 Mutator 扩展混入后调用具体形状函数，生成初始输入槽。 */
 export function initializeDynamicShape(this: DynamicItemBlock): void {
-  this.itemCount_ = normalizeItemCount(this.itemCount_, 2, 1);
+  // 混入对象已经写入各类型的默认数量；此处保留 0 参数调用等合法空配置。
+  this.itemCount_ = Math.max(0, Math.floor(this.itemCount_ || 0));
   this.updateShape_();
 }

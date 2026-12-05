@@ -90,9 +90,9 @@ function counterExample(): string {
     '<field name="VAR" id="count">count</field>'
     + value('VALUE', block('math_arithmetic',
       field('OP', 'ADD') + value('A', count) + value('B', number(1)))));
-  const updateText = setContent(counterText, block('text_join',
+  const updateText = setContent(counterText, block('js_text_concat',
     '<mutation items="2"></mutation>'
-    + value('ADD0', text('当前计数：')) + value('ADD1', count)));
+    + value('SEGMENT0', text('当前计数：')) + value('SEGMENT1', count)));
 
   return chain([
     declare('count', 'count', number(0), 'let'),
@@ -129,10 +129,12 @@ function counterExample(): string {
 /** 数据卡片：把对象和数组格式化后同时输出到 DOM 与控制台。 */
 function profileExample(): string {
   const profile = block('js_object_create',
-    field('KEY0', 'name') + value('VALUE0', text('林小舟'))
+    '<mutation items="2"></mutation>'
+    + field('KEY0', 'name') + value('VALUE0', text('林小舟'))
     + field('KEY1', 'role') + value('VALUE1', text('创意开发者')));
   const skills = block('js_array_create',
-    value('ITEM0', text('JavaScript'))
+    '<mutation items="3"></mutation>'
+    + value('ITEM0', text('JavaScript'))
     + value('ITEM1', text('CSS'))
     + value('ITEM2', text('Blockly')));
   const profileVariable = variableGet('profile', 'profile');
@@ -141,9 +143,16 @@ function profileExample(): string {
   const title = variableGet('title', 'title');
   const content = variableGet('content', 'content');
   const combined = block('js_object_create',
-    field('KEY0', 'profile') + value('VALUE0', profileVariable)
+    '<mutation items="2"></mutation>'
+    + field('KEY0', 'profile') + value('VALUE0', profileVariable)
     + field('KEY1', 'skills') + value('VALUE1', skillsVariable));
   const json = block('js_json_stringify', value('VALUE', combined));
+  const skillsText = block('js_object_chain_call',
+    '<mutation items="1"></mutation>'
+    + value('OBJECT', skillsVariable)
+    + field('METHOD0', 'prototype:join')
+    + value('ARGUMENTS0', block('js_array_create',
+      '<mutation items="1"></mutation>' + value('ITEM0', text(' / ')))));
 
   return chain([
     declare('profile', 'profile', profile),
@@ -165,6 +174,7 @@ function profileExample(): string {
     append(card, content),
     documentAppend(card),
     consoleLog(block('js_object_get', value('OBJECT', profileVariable) + field('KEY', 'name'))),
+    consoleLog(skillsText),
   ]);
 }
 
@@ -175,16 +185,19 @@ function greeterExample(): string {
   const input = variableGet('input', 'input');
   const button = variableGet('button', 'button');
   const output = variableGet('output', 'output');
-  const greeting = block('text_join',
+  const greeting = block('js_text_concat',
     '<mutation items="3"></mutation>'
-    + value('ADD0', text('你好，'))
-    + value('ADD1', block('js_parameter_get', field('NAME', 'name')))
-    + value('ADD2', text('！欢迎回来。')));
+    + value('SEGMENT0', text('你好，'))
+    + value('SEGMENT1', block('js_parameter_get', field('NAME', 'name')))
+    + value('SEGMENT2', text('！欢迎回来。')));
   const greetingFunction = block('js_function_define',
-    field('NAME', 'createGreeting') + field('PARAMS', 'name')
+    '<mutation><arg name="name"></arg></mutation>'
+    + field('NAME', 'createGreeting')
     + value('RETURN', greeting));
   const callGreeting = block('js_function_call_value',
-    field('NAME', 'createGreeting') + field('ARGS', 'input.value'));
+    '<mutation items="1"></mutation>'
+    + field('NAME', 'createGreeting')
+    + value('ARG0', block('dom_event_value', field('PROPERTY', 'value'))));
 
   return chain([
     greetingFunction,
