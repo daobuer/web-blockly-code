@@ -1,0 +1,23 @@
+# editor 实现说明
+
+## 文件职责
+
+- `workspace.ts`：设置中文语言包，注册积木和生成器，注入 Blockly，载入/保存项目并生成代码。
+- `toolbox.ts`：声明分类工具箱与内置积木组合。
+- `theme.ts`：定义积木分类色、分类图标色、网格、滚动条与工具箱外观。
+
+## 工作区生命周期
+
+创建时只注入空工作区；`main.ts` 优先调用 `restoreWorkspace` 读取 localStorage 的 JSON，失败时调用 `loadXmlExample` 加载默认 XML。载入示例时暂时关闭 Blockly 事件，避免初始化触发多次自动运行。
+
+项目保存使用 `Blockly.serialization.workspaces.save/load`，不要与旧 XML 项目持久化混用。XML 仅作为人工可维护的内置示例格式。
+
+## 代码生成
+
+`generateWorkspaceCode` 收集 `js_variable_declare` 的变量 ID，移除 Blockly 自动生成的重复 var，并为只有 variables_get/set 的变量保留 var 声明。其输出是代码视图、导出和预览的唯一来源。
+
+## 性能与交互
+
+- 视口、滚动和 flyout 等 UI 事件不触发重新生成。
+- 容器尺寸由 `ResizeObserver` 监听并调用 `Blockly.svgResize`。
+- 工具箱新增类型前必须先完成 blocks 与 generators 注册。
