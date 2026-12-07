@@ -25,12 +25,14 @@ function block(type: string): ToolboxItem {
 export const TOOLBOX: Blockly.utils.toolbox.ToolboxInfo = {
   kind: 'categoryToolbox',
   contents: [
+    category('脚本', 'script_category', [block('script_container')]),
     category('JavaScript 基础', 'javascript_category', [
       block('math_number'),
       block('math_arithmetic'),
       block('logic_boolean'),
       block('js_primitive_undefined'),
       block('js_primitive_null'),
+      block('js_expression'),
       block('controls_if'),
       block('logic_compare'),
       block('logic_operation'),

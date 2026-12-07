@@ -4,7 +4,7 @@
 
 - `workspace.ts`：设置中文语言包，注册积木和生成器，注入 Blockly，载入/保存项目并生成代码。
 - `toolbox.ts`：声明分类工具箱与内置积木组合；每个分类中的积木样式必须与分类左边框同色，变量归属数据分类，文本与 JSON 归属文本分类。
-- `theme.ts`：定义 DESIGN.md 指定的六种 RGB 积木分类色、分类图标色、网格、滚动条与工具箱外观；分类行固定 height 32px、line-height 28px。
+- `theme.ts`：定义 DESIGN.md 指定的七种 RGB 积木分类色、分类图标色、网格、滚动条与工具箱外观；分类行固定 height 32px、line-height 28px。
 
 ## 工作区生命周期
 
@@ -14,7 +14,7 @@
 
 ## 代码生成
 
-`generateWorkspaceCode` 收集 `js_variable_declare` 的变量 ID，移除 Blockly 自动生成的重复 var，并为只有 variables_get/set 的变量保留 var 声明。其输出是代码视图、导出和预览的唯一来源。
+`generateWorkspaceProgram` 只收集顶层 `script_container`，逐段调用 `javascriptGenerator.blockToCode`，返回代码视图文本与 scripts 数组。未包裹积木不生成、不执行；每个脚本生成前重置名称数据库并绑定工作区变量表，显式声明仅从已包裹积木收集，隐式 var 统一放入首个脚本。代码视图、导出和预览共用这一次生成结果。
 
 ## 性能与交互
 

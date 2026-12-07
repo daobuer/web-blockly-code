@@ -43,6 +43,6 @@
 - 按 TypeScript strict 心智编码，禁止隐式 `any`、`as any` 和未声明标识符。
 - 核心变量、函数、积木生成规则使用详细中文注释；样式按类/组件分组添加中文注释。
 - 不得将预览改为父页面直接 `eval`；必须保持 iframe sandbox 与消息来源校验。
-- 不得 Mock 代码生成或运行结果，预览与导出必须来自 `javascriptGenerator.workspaceToCode` 的真实输出。
+- 不得 Mock 代码生成或运行结果，预览与导出必须来自 `javascriptGenerator.blockToCode` 对脚本容器的真实逐段输出。
 - 新增积木时必须同步维护：blocks 定义、generators 生成器、editor/toolbox、示例（按需）、对应 AGENTS.md。
 - Blockly 内置变量默认生成 `var`；`editor/workspace.ts` 会剔除自定义 `let/const` 已声明变量的重复声明，改动变量逻辑时不可破坏此约束。

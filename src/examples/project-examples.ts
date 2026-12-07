@@ -9,6 +9,7 @@ const block = (type: string, body = ''): string => `<block type="${type}">${body
 const field = (name: string, value: string): string => `<field name="${name}">${xmlEscape(value)}</field>`;
 const value = (name: string, child: string): string => `<value name="${name}">${child}</value>`;
 const statement = (name: string, child: string): string => `<statement name="${name}">${child}</statement>`;
+const script = (body: string): string => block('script_container', statement('DO', body));
 const text = (content: string): string => block('text', field('TEXT', content));
 const number = (content: number): string => block('math_number', field('NUM', String(content)));
 const variableGet = (id: string, name: string): string => block('variables_get', `<field name="VAR" id="${id}">${name}</field>`);
@@ -94,7 +95,7 @@ function counterExample(): string {
     '<mutation items="2"></mutation>'
     + value('SEGMENT0', text('当前计数：')) + value('SEGMENT1', count)));
 
-  return chain([
+  return script(chain([
     declare('count', 'count', number(0), 'let'),
     declare('card', 'card', createElement('div')),
     declare('title', 'title', createElement('h1', '你好，Blockly！')),
@@ -123,7 +124,7 @@ function counterExample(): string {
     documentAppend(card),
     event(button, 'click', chain([increment, updateText])),
     consoleLog(text('计数器已就绪，点击按钮试试看。')),
-  ]);
+  ]));
 }
 
 /** 数据卡片：把对象和数组格式化后同时输出到 DOM 与控制台。 */
@@ -154,7 +155,7 @@ function profileExample(): string {
     + value('ARGUMENTS0', block('js_array_create',
       '<mutation items="1"></mutation>' + value('ITEM0', text(' / ')))));
 
-  return chain([
+  const setup = chain([
     declare('profile', 'profile', profile),
     declare('skills', 'skills', skills),
     declare('card', 'card', createElement('div')),
@@ -173,9 +174,12 @@ function profileExample(): string {
     append(card, title),
     append(card, content),
     documentAppend(card),
-    consoleLog(block('js_object_get', value('OBJECT', profileVariable) + field('KEY', 'name'))),
-    consoleLog(skillsText),
   ]);
+
+  // 后续日志使用独立脚本容器，验证同一预览文档中的多 script 执行顺序。
+  return script(setup)
+    + script(consoleLog(block('js_object_get', value('OBJECT', profileVariable) + field('KEY', 'name'))))
+    + script(consoleLog(skillsText));
 }
 
 /** 输入问候：演示带参数和返回值的函数，以及表单输入值读取。 */
@@ -199,7 +203,7 @@ function greeterExample(): string {
     + field('NAME', 'createGreeting')
     + value('ARG0', block('dom_event_value', field('PROPERTY', 'value'))));
 
-  return chain([
+  return script(chain([
     greetingFunction,
     declare('card', 'card', createElement('div')),
     declare('title', 'title', createElement('h2', '今天怎么称呼你？')),
@@ -230,7 +234,7 @@ function greeterExample(): string {
     append(card, output),
     documentAppend(card),
     event(button, 'click', setContent(output, callGreeting)),
-  ]);
+  ]));
 }
 
 export interface ProjectExample {

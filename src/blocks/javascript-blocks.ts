@@ -160,6 +160,14 @@ export function defineJavaScriptBlocks(): void {
       tooltip: 'JavaScript 原始值 null，可表示明确的空值。',
     },
     {
+      type: 'js_expression',
+      message0: 'JavaScript 表达式 %1',
+      args0: [{ type: 'field_input', name: 'EXPRESSION', text: '1 + 2' }],
+      output: null,
+      style: 'logic_blocks',
+      tooltip: '输入一个原始 JavaScript 表达式并作为值输出，例如 user.name、items.length 或 a + b。',
+    },
+    {
       type: 'js_array_create',
       message0: '创建数组',
       output: 'Array',

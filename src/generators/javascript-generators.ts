@@ -40,6 +40,11 @@ export function registerJavaScriptGenerators(): void {
 
   javascriptGenerator.forBlock.js_primitive_undefined = () => ['undefined', Order.ATOMIC];
   javascriptGenerator.forBlock.js_primitive_null = () => ['null', Order.ATOMIC];
+  javascriptGenerator.forBlock.js_expression = (block) => {
+    // 保留用户表达式的原始语义，最外层括号确保嵌入其他运算时优先级稳定。
+    const expression = String(block.getFieldValue('EXPRESSION') ?? '').trim() || 'undefined';
+    return [`(${expression})`, Order.ATOMIC];
+  };
 
   javascriptGenerator.forBlock.js_array_create = (block) => {
     // 按配置槽位生成元素，空槽位也保留为 undefined，确保数组长度与配置一致。

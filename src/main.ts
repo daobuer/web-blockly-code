@@ -1,7 +1,7 @@
 import * as Blockly from 'blockly';
 import { APP_TEMPLATE, mountIcons } from './ui/app-template';
 import {
-  createBlocklyWorkspace, generateWorkspaceCode, loadXmlExample,
+  createBlocklyWorkspace, generateWorkspaceProgram, loadXmlExample,
   onProgramChange, restoreWorkspace, serializeWorkspace,
 } from './editor/workspace';
 import { DEFAULT_EXAMPLE, PROJECT_EXAMPLES } from './examples/project-examples';
@@ -44,6 +44,7 @@ export function initApp(): void {
   }
 
   let generatedCode = '';
+  let generatedScripts: string[] = [];
   let autoRunTimer = 0;
   let saveTimer = 0;
   let toastTimer = 0;
@@ -114,8 +115,10 @@ export function initApp(): void {
   });
 
   const updateCode = (): void => {
-    generatedCode = generateWorkspaceCode(workspace);
-    element('generated-code').textContent = generatedCode || '// 从左侧添加积木以生成代码';
+    const program = generateWorkspaceProgram(workspace);
+    generatedCode = program.code;
+    generatedScripts = program.scripts;
+    element('generated-code').textContent = generatedCode;
     element('block-count').textContent = `${workspace.getAllBlocks(false).length} 块`;
   };
 
@@ -125,7 +128,7 @@ export function initApp(): void {
     clearConsole();
     runHadError = false;
     setRunState('running', '正在运行');
-    runtime.run(generatedCode);
+    runtime.run(generatedScripts);
   };
 
   const saveProject = (): void => {

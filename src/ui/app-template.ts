@@ -36,7 +36,7 @@ export const APP_TEMPLATE = `
           <div class="example-menu" id="example-menu" hidden>
             <div class="menu-label">从一个示例开始</div>
             <button data-example="counter"><span class="example-icon orange"><i data-lucide="sparkles"></i></span><span><strong>互动计数器</strong><small>变量、样式与点击事件</small></span></button>
-            <button data-example="profile"><span class="example-icon green"><i data-lucide="braces"></i></span><span><strong>数据卡片</strong><small>对象、数组与 JSON</small></span></button>
+            <button data-example="profile"><span class="example-icon green"><i data-lucide="braces"></i></span><span><strong>数据卡片</strong><small>对象、数组与多脚本</small></span></button>
             <button data-example="greeter"><span class="example-icon purple"><i data-lucide="wand-2"></i></span><span><strong>输入问候</strong><small>函数、输入与事件值</small></span></button>
           </div>
         </div>
@@ -62,7 +62,7 @@ export const APP_TEMPLATE = `
           </div>
         </div>
         <div id="blockly-container" class="blockly-container"></div>
-        <div class="editor-hint"><span><i data-lucide="folder-open"></i>从分类中拖出积木，连接到程序</span><span>滚轮缩放 · 右键查看更多</span></div>
+        <div class="editor-hint"><span><i data-lucide="folder-open"></i>把需要执行的积木放入「脚本」容器</span><span>滚轮缩放 · 右键查看更多</span></div>
       </section>
 
       <section class="panel output-panel" aria-label="代码与运行结果">
@@ -120,9 +120,9 @@ export const APP_TEMPLATE = `
       <div class="ant-modal-header"><h2 class="ant-modal-title" id="help-dialog-title">三步完成一个互动页面</h2></div>
       <div class="ant-modal-body">
         <ol class="guide-list">
-          <li><span>01</span><div><strong>创建与保存元素</strong><p>在「DOM 元素」中创建元素，并用变量保存，方便后续修改。</p></div></li>
-          <li><span>02</span><div><strong>连接样式和事件</strong><p>设置 CSS、文本和类名，再把事件处理积木连接到程序。</p></div></li>
-          <li><span>03</span><div><strong>插入页面并运行</strong><p>不要忘记使用「追加子元素」。结果、代码与日志会实时更新。</p></div></li>
+          <li><span>01</span><div><strong>从脚本容器开始</strong><p>在「脚本」分类拖入容器；只有容器内的积木会被加载执行，每个容器对应一个独立 script 标签。</p></div></li>
+          <li><span>02</span><div><strong>创建并连接元素</strong><p>创建 DOM 元素并用变量保存，再连接样式、文本和事件处理积木。</p></div></li>
+          <li><span>03</span><div><strong>插入页面并运行</strong><p>使用「追加子元素」把结果插入页面，预览、代码与日志会实时更新。</p></div></li>
         </ol>
         <div class="shortcut-row"><span>运行程序</span><kbd>Ctrl / ⌘</kbd><b>+</b><kbd>Enter</kbd></div>
       </div>

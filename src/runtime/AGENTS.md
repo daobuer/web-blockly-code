@@ -19,7 +19,7 @@
 
 1. 轻量排版基线与 `#app` 根节点。
 2. bootstrap 代理 console、error、unhandledrejection。
-3. 用户生成代码，使用 `escapeScript` 防止 `</script>` 提前闭合。
+3. 按 scripts 数组顺序创建多个带 `data-blocklab-script` 序号的用户 script 标签；每项使用 `escapeScript` 防止 `</script>` 提前闭合，单项语法或运行错误不会阻止后续标签解析。
 4. complete 消息。
 
 控制台对象通过 JSON 序列化并处理循环引用、BigInt、Error 和 DOM Element；父页面以 textContent 展示。修改 bootstrap 时注意它是字符串内原生 JavaScript，不使用 TypeScript 语法。

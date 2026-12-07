@@ -4,9 +4,11 @@ import { javascriptGenerator } from 'blockly/javascript';
 import { defineJavaScriptBlocks } from '../blocks/javascript-blocks';
 import { defineDomBlocks } from '../blocks/dom-blocks';
 import { defineFunctionBlocks } from '../blocks/function-blocks';
+import { defineScriptBlocks } from '../blocks/script-blocks';
 import { registerJavaScriptGenerators } from '../generators/javascript-generators';
 import { registerDomGenerators } from '../generators/dom-generators';
 import { registerFunctionGenerators } from '../generators/function-generators';
+import { registerScriptGenerators } from '../generators/script-generators';
 import { TOOLBOX } from './toolbox';
 import { workbenchTheme } from './theme';
 
@@ -20,9 +22,11 @@ Blockly.setLocale(localeMessages);
 defineJavaScriptBlocks();
 defineDomBlocks();
 defineFunctionBlocks();
+defineScriptBlocks();
 registerJavaScriptGenerators();
 registerDomGenerators();
 registerFunctionGenerators();
+registerScriptGenerators();
 
 /** 在指定容器中创建可缩放、可撤销、带分类工具箱的 Blockly 工作区。 */
 export function createBlocklyWorkspace(container: HTMLElement): Blockly.WorkspaceSvg {
@@ -51,27 +55,63 @@ export function createBlocklyWorkspace(container: HTMLElement): Blockly.Workspac
   return workspace;
 }
 
+/** 代码视图使用合并文本，预览运行则使用 scripts 数组创建一一对应的 script 标签。 */
+export interface GeneratedProgram {
+  code: string;
+  scripts: string[];
+}
+
+/** 递归收集脚本容器及其全部内部积木，未包裹的工作区积木不会进入该集合。 */
+function collectScriptBlocks(block: Blockly.Block, blocks: Set<Blockly.Block>): void {
+  blocks.add(block);
+  for (const child of block.getChildren(false)) collectScriptBlocks(child, blocks);
+}
+
 /**
- * 生成完整 JavaScript，并附上来源说明。
- * Blockly 默认会为所有变量生成 var；这里剔除已由 let/const 积木声明的变量，
- * 同时保留仅使用“读取 / 赋值”积木的普通变量，避免重复声明或未声明赋值。
+ * 只为顶层脚本容器生成程序，每个容器独立调用 blockToCode。
+ * 隐式变量统一在首个脚本中声明；显式 let/const 声明只从被包裹积木收集，
+ * 因此未包裹积木既不会执行，也不会改变其他脚本的变量声明结果。
  */
-export function generateWorkspaceCode(workspace: Blockly.Workspace): string {
+export function generateWorkspaceProgram(workspace: Blockly.Workspace): GeneratedProgram {
+  const scriptBlocks = workspace.getTopBlocks(true)
+    .filter((block) => block.type === 'script_container');
+  const wrappedBlocks = new Set<Blockly.Block>();
+  for (const scriptBlock of scriptBlocks) collectScriptBlocks(scriptBlock, wrappedBlocks);
+
   const declaredVariableIds = new Set(
-    workspace.getAllBlocks(false)
+    [...wrappedBlocks]
       .filter((block) => block.type === 'js_variable_declare')
       .map((block) => String(block.getFieldValue('NAME'))),
   );
-  const generated = javascriptGenerator.workspaceToCode(workspace);
-  // Blockly 13 在通过变量 ID 反查生成名称前需要显式绑定当前工作区的变量表。
-  javascriptGenerator.nameDB_?.setVariableMap(workspace.getVariableMap());
+  const scripts = scriptBlocks.map((scriptBlock) => {
+    // 每个脚本重置名称数据库，但继续绑定同一张变量表，保证变量读取名称一致。
+    javascriptGenerator.nameDB_?.reset();
+    javascriptGenerator.nameDB_?.setVariableMap(workspace.getVariableMap());
+    const generated = javascriptGenerator.blockToCode(scriptBlock);
+    return (Array.isArray(generated) ? generated[0] : generated).trim();
+  });
+
   const implicitVariables = workspace.getVariableMap().getVariablesOfType('')
     .filter((variable) => !declaredVariableIds.has(variable.getId()))
     .map((variable) => javascriptGenerator.getVariableName(variable.getId()));
-  const withoutDuplicateDeclarations = generated.replace(/^var [^;\n]+;\n?/gm, '');
-  const implicitDeclaration = implicitVariables.length > 0 ? `var ${implicitVariables.join(', ')};\n\n` : '';
-  const executableCode = `${implicitDeclaration}${withoutDuplicateDeclarations}`.trim();
-  return `// 由积木实验室生成 · 可直接运行的 JavaScript\n\n${executableCode}${executableCode ? '\n' : ''}`;
+  if (implicitVariables.length > 0 && scripts.length > 0) {
+    scripts[0] = `var ${implicitVariables.join(', ')};\n\n${scripts[0]}`;
+  }
+
+  const scriptSections = scripts.map((script, index) => (
+    `// ── 脚本 ${index + 1} · 独立 script 标签 ──\n${script || '// 空脚本'}`
+  ));
+  const header = `// 由积木实验室生成 · ${scripts.length} 个独立脚本\n`
+    + '// 只有脚本容器内的积木会被加载执行';
+  return {
+    code: `${header}\n\n${scriptSections.join('\n\n')}${scriptSections.length > 0 ? '\n' : ''}`,
+    scripts,
+  };
+}
+
+/** 兼容只需要代码文本的调用方；多脚本预览应使用 generateWorkspaceProgram 的 scripts 数组。 */
+export function generateWorkspaceCode(workspace: Blockly.Workspace): string {
+  return generateWorkspaceProgram(workspace).code;
 }
 
 /** 载入 XML 示例时暂停事件，避免载入过程中的中间状态触发多次自动运行。 */

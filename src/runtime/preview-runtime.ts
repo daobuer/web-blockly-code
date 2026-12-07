@@ -34,7 +34,7 @@ function escapeScript(code: string): string {
  * 构建每次运行独立的 HTML 文档。
  * 启动脚本代理控制台和全局异常，用户脚本之后发送完成信号。
  */
-function createPreviewDocument(code: string, runId: number): string {
+function createPreviewDocument(scripts: string[], runId: number): string {
   const bootstrap = `
     (() => {
       const send = (type, payload = {}) => parent.postMessage({
@@ -71,15 +71,20 @@ function createPreviewDocument(code: string, runId: number): string {
       });
     })();
   `;
-  const hasExecutableCode = code.split('\n').some((line) => {
+  const hasExecutableCode = scripts.some((code) => code.split('\n').some((line) => {
     const statement = line.trim();
     return statement.length > 0 && !statement.startsWith('//');
-  });
+  }));
+  // 数组中每一项对应一个真实 script 标签；某段出错不会阻止浏览器解析后续标签。
+  const userScriptTags = scripts.map((code, index) => `
+  <script data-blocklab-script="${index + 1}">
+${escapeScript(code)}
+  </script>`).join('');
   const emptyState = hasExecutableCode ? '' : `
     <div class="preview-empty">
       <span>&lt;/&gt;</span>
-      <strong>页面等待你的第一段积木</strong>
-      <p>从左侧拖入 DOM 积木，运行结果会显示在这里。</p>
+      <strong>页面等待可执行脚本</strong>
+      <p>将需要运行的积木放入「脚本」容器，结果会显示在这里。</p>
     </div>`;
 
   return `<!doctype html>
@@ -103,9 +108,7 @@ function createPreviewDocument(code: string, runId: number): string {
   <main id="app"></main>
   ${emptyState}
   <script>${bootstrap}</script>
-  <script>
-${escapeScript(code)}
-  </script>
+  ${userScriptTags}
   <script>parent.postMessage({ source: 'blocklab-preview', runId: ${runId}, type: 'complete' }, '*');</script>
 </body>
 </html>`;
@@ -137,10 +140,10 @@ export class PreviewRuntime {
     window.addEventListener('message', this.handleMessage);
   }
 
-  /** 通过替换 srcdoc 完整重置 DOM、定时器与事件监听器。 */
-  run(code: string): void {
+  /** 通过替换 srcdoc 完整重置 DOM、定时器与事件监听器，并按数组创建独立脚本标签。 */
+  run(scripts: string[]): void {
     this.runId += 1;
-    this.frame.srcdoc = createPreviewDocument(code, this.runId);
+    this.frame.srcdoc = createPreviewDocument(scripts, this.runId);
   }
 
   /** 页面卸载时移除全局消息监听，避免残留引用。 */

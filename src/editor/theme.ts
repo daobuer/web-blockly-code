@@ -7,6 +7,7 @@ export const workbenchTheme = Blockly.Theme.defineTheme('workbench', {
   name: 'workbench',
   base: Blockly.Themes.Classic,
   blockStyles: {
+    script_blocks: { colourPrimary: 'rgb(60, 180, 240)' },
     logic_blocks: { colourPrimary: 'rgb(39, 120, 232)' },
     loop_blocks: { colourPrimary: 'rgb(39, 120, 232)' },
     math_blocks: { colourPrimary: 'rgb(39, 120, 232)' },
@@ -23,6 +24,7 @@ export const workbenchTheme = Blockly.Theme.defineTheme('workbench', {
     console_blocks: { colourPrimary: 'rgb(102, 113, 108)' },
   },
   categoryStyles: {
+    script_category: { colour: 'rgb(60, 180, 240)' },
     javascript_category: { colour: 'rgb(39, 120, 232)' },
     data_category: { colour: 'rgb(255, 147, 0)' },
     text_category: { colour: 'rgb(204, 73, 204)' },
