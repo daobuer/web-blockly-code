@@ -912,7 +912,8 @@ button:disabled {
 }
 
 /* Ant Design Basic Modal：原生 dialog 提供可访问性，内部结构复刻 AntD 视觉层级。 */
-.app-dialog {
+.app-dialog,
+.blocklyDialog {
   position: fixed;
   width: min(520px, calc(100vw - 32px));
   max-height: calc(100vh - 64px);
@@ -925,11 +926,13 @@ button:disabled {
   color: rgb(0 0 0 / 88%);
 }
 
-.app-dialog::backdrop {
+.app-dialog::backdrop,
+.blocklyDialog::backdrop {
   background: rgb(0 0 0 / 45%);
 }
 
-.ant-modal-content {
+.ant-modal-content,
+.blocklyDialogForm {
   position: relative;
   overflow: hidden;
   border-radius: 8px;
@@ -937,12 +940,18 @@ button:disabled {
   box-shadow: 0 6px 16px 0 rgb(0 0 0 / 8%), 0 3px 6px -4px rgb(0 0 0 / 12%), 0 9px 28px 8px rgb(0 0 0 / 5%);
 }
 
-.ant-modal-header {
+.blocklyDialogForm {
+  row-gap: 0;
+}
+
+.ant-modal-header,
+.blocklyDialogPrompt {
   padding: 20px 48px 0 24px;
   background: #fff;
 }
 
-.ant-modal-title {
+.ant-modal-title,
+.blocklyDialogPrompt {
   margin: 0;
   color: rgb(0 0 0 / 88%);
   font-size: 16px;
@@ -986,6 +995,15 @@ button:disabled {
   line-height: 1.5715;
 }
 
+.blocklyDialogInput {
+  display: block;
+  margin: 20px 24px 24px;
+  padding: 5px;
+  border-radius: 6px;
+  border: 1px solid #5e5e5e;
+  font-size: 14px;
+}
+
 .ant-modal-body > p {
   margin: 0;
 }
@@ -998,8 +1016,14 @@ button:disabled {
   background: #fff;
 }
 
+.blocklyDialogButtonRow {
+  padding: 0 24px 20px;
+}
+
 /* AntD 按钮：固定高度、水平内边距和主次按钮反馈。 */
-.ant-btn {
+.ant-btn,
+.blocklyDialogConfirmButton,
+.blocklyDialogCancelButton {
   height: 32px;
   padding: 4px 15px;
   border: 1px solid transparent;
@@ -1011,27 +1035,34 @@ button:disabled {
   transition: border-color 150ms ease-out, color 150ms ease-out, background-color 150ms ease-out, box-shadow 150ms ease-out;
 }
 
-.ant-btn-default {
+.ant-btn-default,
+.blocklyDialogConfirmButton,
+.blocklyDialogCancelButton {
   border-color: #d9d9d9;
   background: #fff;
   color: rgb(0 0 0 / 88%);
   box-shadow: 0 2px 0 rgb(0 0 0 / 2%);
 }
 
-.ant-btn-default:hover {
+.ant-btn-default:hover,
+.blocklyDialogConfirmButton:hover,
+.blocklyDialogCancelButton:hover {
   border-color: #1677ff;
   color: #1677ff;
 }
 
-.ant-btn-primary {
+.ant-btn-primary,
+.blocklyDialogConfirmButton {
   border-color: #1677ff;
   background: #1677ff;
   color: #fff;
   box-shadow: 0 2px 0 rgb(5 145 255 / 10%);
 }
 
-.ant-btn-primary:hover {
+.ant-btn-primary:hover,
+.blocklyDialogConfirmButton:hover {
   background: #4096ff;
+  color: #fff;
 }
 
 .ant-btn:focus-visible {
