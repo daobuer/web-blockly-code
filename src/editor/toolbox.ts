@@ -27,11 +27,7 @@ export const TOOLBOX: Blockly.utils.toolbox.ToolboxInfo = {
   contents: [
     category('脚本', 'script_category', [block('script_container')]),
     category('JavaScript 基础', 'javascript_category', [
-      block('math_number'),
       block('math_arithmetic'),
-      block('logic_boolean'),
-      block('js_primitive_undefined'),
-      block('js_primitive_null'),
       block('js_expression'),
       block('controls_if'),
       block('logic_compare'),
@@ -47,6 +43,13 @@ export const TOOLBOX: Blockly.utils.toolbox.ToolboxInfo = {
       block('js_variable_declare'),
       block('variables_get'),
       block('variables_set'),
+      block('text'),
+      block('js_text_concat'),
+      block('js_json_stringify'),
+      block('math_number'),
+      block('logic_boolean'),
+      block('js_primitive_undefined'),
+      block('js_primitive_null'),
       block('js_array_create'),
       block('js_array_push'),
       block('lists_length'),
@@ -56,11 +59,6 @@ export const TOOLBOX: Blockly.utils.toolbox.ToolboxInfo = {
       block('js_object_create'),
       block('js_object_get'),
       block('js_object_set'),
-    ]),
-    category('文本', 'text_category', [
-      block('text'),
-      block('js_text_concat'),
-      block('js_json_stringify'),
     ]),
     category('函数', 'function_category', [
       block('js_function_define'),

@@ -6,7 +6,7 @@
 
 ## 文件
 
-- `javascript-blocks.ts`：let/const 声明、null/undefined、原始 JavaScript 表达式、动态文本拼接、动态数组、动态对象、属性读写、数组成员操作、JSON 和控制台等。
+- `javascript-blocks.ts`：let/const 声明、数据橙色数字/布尔值、null/undefined、原始 JavaScript 表达式、动态文本拼接、动态数组、动态对象、属性读写、数组成员操作、JSON 和控制台等。数字与布尔保留内置类型和生成器，仅覆盖显示样式。
 - `function-blocks.ts`：配置式函数参数、函数定义/表达式/调用、局部参数读取，以及区分自身方法与原型方法的动态链式调用。
 - `script-blocks.ts`：顶层脚本容器，只有语句输入，不提供上级、下级或值连接；容器使用 rgb(60, 180, 240)。
 - `dom-blocks.ts`：元素创建/查询、内容、属性、动态 CSS 类、内联样式、类名、插入、删除、事件绑定与事件对象操作。

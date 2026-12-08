@@ -114,19 +114,31 @@ export function initApp(): void {
     }
   });
 
-  const updateCode = (): void => {
-    const program = generateWorkspaceProgram(workspace);
-    generatedCode = program.code;
-    generatedScripts = program.scripts;
-    element('generated-code').textContent = generatedCode;
+  /** 始终先刷新积木数量；单个积木生成失败只阻断本次运行，不破坏后续编辑事件。 */
+  const updateCode = (): boolean => {
     element('block-count').textContent = `${workspace.getAllBlocks(false).length} 块`;
+    try {
+      const program = generateWorkspaceProgram(workspace);
+      generatedCode = program.code;
+      generatedScripts = program.scripts;
+      element('generated-code').textContent = generatedCode;
+      return true;
+    } catch (error: unknown) {
+      generatedCode = '';
+      generatedScripts = [];
+      const message = error instanceof Error ? error.message : String(error);
+      element('generated-code').textContent = `// 代码生成失败：${message}`;
+      setRunState('error', '生成失败');
+      console.error('Blockly 代码生成失败', error);
+      return false;
+    }
   };
 
   const runProgram = (): void => {
     window.clearTimeout(autoRunTimer);
-    updateCode();
     clearConsole();
     runHadError = false;
+    if (!updateCode()) return;
     setRunState('running', '正在运行');
     runtime.run(generatedScripts);
   };
@@ -143,7 +155,7 @@ export function initApp(): void {
 
   /** 积木修改后立即更新代码，延迟运行与保存以合并连续拖动产生的变化。 */
   const handleProgramChange = (): void => {
-    updateCode();
+    if (!updateCode()) return;
     setRunState('running', '等待同步');
     saveState.querySelector('span')!.textContent = '正在保存…';
     window.clearTimeout(autoRunTimer);

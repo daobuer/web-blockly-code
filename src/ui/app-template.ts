@@ -38,6 +38,7 @@ export const APP_TEMPLATE = `
             <button data-example="counter"><span class="example-icon orange"><i data-lucide="sparkles"></i></span><span><strong>互动计数器</strong><small>变量、样式与点击事件</small></span></button>
             <button data-example="profile"><span class="example-icon green"><i data-lucide="braces"></i></span><span><strong>数据卡片</strong><small>对象、数组与多脚本</small></span></button>
             <button data-example="greeter"><span class="example-icon purple"><i data-lucide="wand-2"></i></span><span><strong>输入问候</strong><small>函数、输入与事件值</small></span></button>
+            <button data-example="functions"><span class="example-icon purple"><i data-lucide="code-2"></i></span><span><strong>函数运行示例</strong><small>全部函数积木与对象方法</small></span></button>
           </div>
         </div>
         <button class="button button-icon help-button" id="help-button" aria-label="使用指南" title="使用指南"><i data-lucide="circle-help"></i></button>

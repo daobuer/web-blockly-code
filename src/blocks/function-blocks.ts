@@ -291,7 +291,7 @@ export function defineFunctionBlocks(): void {
       nextStatement: null,
       style: 'function_blocks',
       mutator: 'js_function_parameters_mutator',
-      tooltip: '点击齿轮配置局部参数变量；参数只在该函数作用域内有效。',
+      tooltip: '定义带局部参数和可选返回值的函数。运行示例：定义 double(value)，返回 value × 2，再使用“调用函数并取得结果”计算 double(3) 得到 6。',
     },
     {
       type: 'js_function_expression',
@@ -305,7 +305,7 @@ export function defineFunctionBlocks(): void {
       output: 'Function',
       style: 'function_blocks',
       mutator: 'js_function_parameters_mutator',
-      tooltip: '创建可作为对象属性值的匿名函数，用于定义对象自身方法。',
+      tooltip: '定义匿名函数或对象自身方法。运行示例：在对象中新增 multiply 属性并连接本积木，参数 factor 返回 factor × 2，再用链式调用 calculator.multiply([3]) 得到 6。',
     },
     {
       type: 'js_function_parameter_container',
@@ -332,7 +332,7 @@ export function defineFunctionBlocks(): void {
       nextStatement: null,
       style: 'function_blocks',
       mutator: 'js_function_call_mutator',
-      tooltip: '点击齿轮增删调用参数，每个参数槽都能连接变量或其他值积木。',
+      tooltip: '执行函数但忽略返回值；齿轮可增删参数。运行示例：调用 describeValue，并给参数 1 连接文本“定时器”，函数体会输出内容并启动延迟任务。',
     },
     {
       type: 'js_function_call_value',
@@ -341,7 +341,7 @@ export function defineFunctionBlocks(): void {
       output: null,
       style: 'function_blocks',
       mutator: 'js_function_call_mutator',
-      tooltip: '使用配置式参数调用函数，并把返回值作为表达式使用。',
+      tooltip: '调用函数并把返回值作为表达式。运行示例：将 double 的参数 1 连接数字 3，再把本积木连接到控制台，输出结果为 6。',
     },
     {
       type: 'js_function_call_container',
@@ -366,7 +366,7 @@ export function defineFunctionBlocks(): void {
       output: null,
       style: 'function_blocks',
       mutator: 'js_object_chain_call_mutator',
-      tooltip: '点击齿轮添加调用层级；方法下拉区分对象自身函数属性与原型链方法，每层参数使用数组展开。',
+      tooltip: '按层级连续调用对象方法。运行示例：第 1 层选择自身 multiply、参数数组 [3]，第 2 层选择原型 toFixed、参数数组 [1]，calculator 最终返回字符串“6.0”。',
     },
     {
       type: 'js_object_chain_call_container',
@@ -390,7 +390,7 @@ export function defineFunctionBlocks(): void {
       args0: [{ type: 'input_value', name: 'VALUE' }],
       previousStatement: null,
       style: 'function_blocks',
-      tooltip: '从当前函数返回一个值。',
+      tooltip: '立即结束当前函数并返回值。运行示例：在 describeValue(value) 函数体末尾返回拼接文本“处理结果：”与 value，调用后可在控制台查看返回结果。',
     },
   ]);
 
@@ -401,7 +401,7 @@ export function defineFunctionBlocks(): void {
       this.appendDummyInput('PARAMETER').appendField('读取函数参数').appendField(parameter, 'NAME');
       this.setOutput(true, null);
       this.setStyle('function_blocks');
-      this.setTooltip('仅列出当前最近函数作用域内的局部参数变量。');
+      this.setTooltip('读取最近函数的局部参数，不会访问外层函数或全局变量。运行示例：在 double(value) 中把本积木选择为 value，并连接数学乘法 value × 2。');
     },
   };
 }

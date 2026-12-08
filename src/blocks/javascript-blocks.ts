@@ -52,11 +52,27 @@ function updateObjectShape(this: DynamicItemBlock): void {
   }
 }
 
+/** 保留内置积木全部行为，仅在其原生初始化结束后覆盖为数据分类色。 */
+function applyDataStyleToBuiltInBlock(type: 'math_number' | 'logic_boolean'): void {
+  const definition = Blockly.Blocks[type] as (typeof Blockly.Blocks)[string] & { dataStyleApplied?: boolean };
+  if (definition.dataStyleApplied) return;
+  const originalInit = definition.init;
+  if (!originalInit) return;
+  definition.init = function (this: Blockly.Block): void {
+    originalInit.call(this);
+    this.setStyle('data_blocks');
+  };
+  definition.dataStyleApplied = true;
+}
+
 /**
  * JavaScript 基础积木定义。
  * 变量积木复用 Blockly 变量模型，确保“定义 / 读取 / 赋值”共享同一个变量身份。
  */
 export function defineJavaScriptBlocks(): void {
+  applyDataStyleToBuiltInBlock('math_number');
+  applyDataStyleToBuiltInBlock('logic_boolean');
+
   // 拼接积木使用可展开的迷你工作区增删文本段，并自动处理连接保存和撤销重做。
   registerMutatorOnce(
     'js_text_concat_mutator',
@@ -142,21 +158,21 @@ export function defineJavaScriptBlocks(): void {
       ],
       previousStatement: null,
       nextStatement: null,
-      style: 'logic_blocks',
-      tooltip: '使用 let 或 const 声明一个 JavaScript 变量。',
+      style: 'data_blocks',
+      tooltip: '详细定义：let 创建可重新赋值的变量，const 创建不可重新赋值的常量绑定；右侧输入会在定义时计算一次。生成代码也会附带中文作用说明。',
     },
     {
       type: 'js_primitive_undefined',
       message0: 'undefined',
       output: null,
-      style: 'logic_blocks',
+      style: 'data_blocks',
       tooltip: 'JavaScript 原始值 undefined，可表示尚未赋值或不存在的结果。',
     },
     {
       type: 'js_primitive_null',
       message0: 'null',
       output: null,
-      style: 'logic_blocks',
+      style: 'data_blocks',
       tooltip: 'JavaScript 原始值 null，可表示明确的空值。',
     },
     {
@@ -288,8 +304,8 @@ export function defineJavaScriptBlocks(): void {
       args1: [{ type: 'input_statement', name: 'DO' }],
       previousStatement: null,
       nextStatement: null,
-      style: 'logic_blocks',
-      tooltip: '使用 setTimeout 延迟执行一组操作。',
+      style: 'function_blocks',
+      tooltip: '在指定毫秒后执行一次内部语句。运行示例：等待 200 毫秒后执行控制台输出“延迟任务已执行”，页面初始化不会被定时器阻塞。',
     },
   ]);
 

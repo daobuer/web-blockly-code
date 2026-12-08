@@ -237,8 +237,63 @@ function greeterExample(): string {
   ]));
 }
 
+/** 函数运行示例：在一个脚本内覆盖全部可执行函数积木及对象自身方法。 */
+function functionLabExample(): string {
+  const parameterValue = block('js_parameter_get', field('NAME', 'value'));
+  const parameterFactor = block('js_parameter_get', field('NAME', 'factor'));
+  const multiplyMethod = block('js_function_expression',
+    '<mutation><arg name="factor"></arg></mutation>'
+    + statement('DO', consoleLog(text('对象自身方法 multiply 已执行')))
+    + value('RETURN', block('math_arithmetic',
+      field('OP', 'MULTIPLY') + value('A', parameterFactor) + value('B', number(2)))));
+  const calculator = block('js_object_create',
+    '<mutation items="1"></mutation>'
+    + field('KEY0', 'multiply') + value('VALUE0', multiplyMethod));
+  const describeFunction = block('js_function_define',
+    '<mutation><arg name="value"></arg></mutation>'
+    + field('NAME', 'describeValue')
+    + statement('DO', chain([
+      consoleLog(block('js_text_concat',
+        '<mutation items="2"></mutation>'
+        + value('SEGMENT0', text('函数收到：')) + value('SEGMENT1', parameterValue))),
+      block('js_set_timeout',
+        value('DELAY', number(200))
+        + statement('DO', consoleLog(text('延迟任务已执行')))),
+      block('js_return', value('VALUE', block('js_text_concat',
+        '<mutation items="2"></mutation>'
+        + value('SEGMENT0', text('处理结果：')) + value('SEGMENT1', parameterValue)))),
+    ])));
+  const statementCall = block('js_function_call',
+    '<mutation items="1"></mutation>'
+    + field('NAME', 'describeValue') + value('ARG0', text('直接调用')));
+  const valueCall = block('js_function_call_value',
+    '<mutation items="1"></mutation>'
+    + field('NAME', 'describeValue') + value('ARG0', text('返回值')));
+  const chainCall = block('js_object_chain_call',
+    '<mutation items="2"></mutation>'
+    + value('OBJECT', variableGet('calculator', 'calculator'))
+    + field('METHOD0', 'own:multiply')
+    + value('ARGUMENTS0', block('js_array_create',
+      '<mutation items="1"></mutation>' + value('ITEM0', number(3))))
+    + field('METHOD1', 'prototype:toFixed')
+    + value('ARGUMENTS1', block('js_array_create',
+      '<mutation items="1"></mutation>' + value('ITEM0', number(1)))));
+
+  return script(chain([
+    describeFunction,
+    declare('calculator', 'calculator', calculator),
+    declare('functionResult', 'functionResult', valueCall),
+    statementCall,
+    consoleLog(variableGet('functionResult', 'functionResult')),
+    consoleLog(block('js_text_concat',
+      '<mutation items="2"></mutation>'
+      + value('SEGMENT0', text('对象链式调用结果：')) + value('SEGMENT1', chainCall))),
+    consoleLog(text('函数示例已全部执行，200ms 后还会收到两条延迟日志。')),
+  ]));
+}
+
 export interface ProjectExample {
-  id: 'counter' | 'profile' | 'greeter';
+  id: 'counter' | 'profile' | 'greeter' | 'functions';
   name: string;
   xml: string;
 }
@@ -250,6 +305,7 @@ export const PROJECT_EXAMPLES: ProjectExample[] = [
   { id: 'counter', name: '互动计数器', xml: wrapXml(counterExample()) },
   { id: 'profile', name: '数据卡片', xml: wrapXml(profileExample()) },
   { id: 'greeter', name: '输入问候', xml: wrapXml(greeterExample()) },
+  { id: 'functions', name: '函数运行示例', xml: wrapXml(functionLabExample()) },
 ];
 
 export const DEFAULT_EXAMPLE = PROJECT_EXAMPLES[0];

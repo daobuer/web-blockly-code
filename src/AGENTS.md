@@ -21,7 +21,7 @@
 
 ## 数据流
 
-积木变化 → `onProgramChange` → `generateWorkspaceCode` → 更新代码视图 → 延迟 `PreviewRuntime.run` → iframe 执行 → `postMessage` → 校验 runId/source → 更新控制台与状态。
+积木变化 → `onProgramChange` → 先更新积木计数 → `generateWorkspaceProgram` → 更新代码视图与 scripts 数组 → 延迟 `PreviewRuntime.run` → iframe 执行 → `postMessage` → 校验 runId/source → 更新控制台与状态。代码生成失败必须隔离在本次运行内，不能阻断计数或后续 Blockly 事件。
 
 ## 修改约定
 

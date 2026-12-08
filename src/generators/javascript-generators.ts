@@ -21,9 +21,14 @@ function variableName(block: Blockly.Block): string {
 /** 注册 JavaScript 基础积木对应的代码生成器。 */
 export function registerJavaScriptGenerators(): void {
   javascriptGenerator.forBlock.js_variable_declare = (block) => {
+    // 变量定义同时输出中文说明：const 表示绑定不可重新赋值，let 表示后续可修改变量值。
     const kind = String(block.getFieldValue('KIND') ?? 'let');
+    const name = variableName(block);
     const value = valueOr(block, 'VALUE', kind === 'const' ? 'null' : 'undefined');
-    return `${kind} ${variableName(block)} = ${value};\n`;
+    const comment = kind === 'const'
+      ? `// 定义常量 ${name}：保存右侧表达式的计算结果，此绑定后续不能重新赋值。`
+      : `// 定义变量 ${name}：保存右侧表达式的计算结果，后续可通过赋值积木修改。`;
+    return `${comment}\n${kind} ${name} = ${value};\n`;
   };
 
   javascriptGenerator.forBlock.js_text_concat = (block) => {

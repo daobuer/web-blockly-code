@@ -84,17 +84,22 @@ export function generateWorkspaceProgram(workspace: Blockly.Workspace): Generate
       .map((block) => String(block.getFieldValue('NAME'))),
   );
   const scripts = scriptBlocks.map((scriptBlock) => {
-    // 每个脚本重置名称数据库，但继续绑定同一张变量表，保证变量读取名称一致。
-    javascriptGenerator.nameDB_?.reset();
-    javascriptGenerator.nameDB_?.setVariableMap(workspace.getVariableMap());
+    // blockToCode 不会自行执行 workspaceToCode 的初始化/收尾，这里显式补齐完整生命周期。
+    // init 会创建名称数据库、绑定变量表并准备定义区；finish 用于正常结束本轮生成。
+    javascriptGenerator.init(workspace);
     const generated = javascriptGenerator.blockToCode(scriptBlock);
+    javascriptGenerator.finish('');
     return (Array.isArray(generated) ? generated[0] : generated).trim();
   });
 
-  const implicitVariables = workspace.getVariableMap().getVariablesOfType('')
-    .filter((variable) => !declaredVariableIds.has(variable.getId()))
-    .map((variable) => javascriptGenerator.getVariableName(variable.getId()));
-  if (implicitVariables.length > 0 && scripts.length > 0) {
+  // finish 可能清理名称数据库的变量映射；隐式变量收集前重新绑定，空脚本列表则直接跳过。
+  javascriptGenerator.nameDB_?.setVariableMap(workspace.getVariableMap());
+  const implicitVariables = scripts.length > 0 && javascriptGenerator.nameDB_
+    ? workspace.getVariableMap().getVariablesOfType('')
+      .filter((variable) => !declaredVariableIds.has(variable.getId()))
+      .map((variable) => javascriptGenerator.getVariableName(variable.getId()))
+    : [];
+  if (implicitVariables.length > 0) {
     scripts[0] = `var ${implicitVariables.join(', ')};\n\n${scripts[0]}`;
   }
 
