@@ -1,20 +1,27 @@
+import path from 'path';
 import { defineConfig } from 'vite';
 
-export default defineConfig({
+export default defineConfig(({ command }) => ({
+  // 打包路径拼接CDN地址前缀
+  base: command === 'build' ? '/' : '/',
+
   server: {
-    port: 5000,
+    port: Number(process.env.DEPLOY_RUN_PORT) || 5188,
     host: '0.0.0.0',
-    allowedHosts: true,
-    hmr: {
-      overlay: true,
-      path: '/hot/vite-hmr',
-      port: 6000,
-      clientPort: 443,
-      timeout: 30000,
-    },
-    watch: {
-      usePolling: true,
-      interval: 100,
-    }
   },
-});
+  preview: {
+    port: Number(process.env.DEPLOY_RUN_PORT) || 5166,
+    host: '0.0.0.0',
+  },
+  build: {
+    target: 'es2019',
+    outDir: 'dist',
+    sourcemap: true,
+  },
+
+  resolve: {
+    alias: {
+      '@': path.resolve(import.meta.dirname, 'src'),
+    },
+  },
+}));

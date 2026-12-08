@@ -36,6 +36,7 @@
 - 类型检查：`pnpm ts-check`
 - 静态检查：`pnpm lint`
 - 生产构建：`pnpm build`
+- 预览服务：`pnpm preview`
 
 ## 工程约束
 
