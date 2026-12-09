@@ -142,26 +142,6 @@ export function defineJavaScriptBlocks(): void {
       enableContextMenu: false,
     },
     {
-      type: 'js_variable_declare',
-      message0: '定义 %1 变量 %2 初始值 %3',
-      args0: [
-        {
-          type: 'field_dropdown',
-          name: 'KIND',
-          options: [
-            ['let', 'let'],
-            ['const', 'const'],
-          ],
-        },
-        { type: 'field_variable', name: 'NAME', variable: 'value' },
-        { type: 'input_value', name: 'VALUE' },
-      ],
-      previousStatement: null,
-      nextStatement: null,
-      style: 'data_blocks',
-      tooltip: '详细定义：let 创建可重新赋值的变量，const 创建不可重新赋值的常量绑定；右侧输入会在定义时计算一次。生成代码也会附带中文作用说明。',
-    },
-    {
       type: 'js_primitive_undefined',
       message0: 'undefined',
       output: null,
@@ -245,18 +225,18 @@ export function defineJavaScriptBlocks(): void {
     },
     {
       type: 'js_object_get',
-      message0: '读取对象 %1 的属性 %2',
+      message0: '读取对象 %1 的属性路径 %2',
       args0: [
         { type: 'input_value', name: 'OBJECT' },
         { type: 'field_input', name: 'KEY', text: 'name' },
       ],
       output: null,
       style: 'object_blocks',
-      tooltip: '通过方括号语法读取对象属性。',
+      tooltip: '用英文句点分隔属性层级，例如 name 或 profile.address.city；每一级都会生成安全的方括号访问。',
     },
     {
       type: 'js_object_set',
-      message0: '设置对象 %1 的属性 %2 为 %3',
+      message0: '设置对象 %1 的属性路径 %2 为 %3',
       args0: [
         { type: 'input_value', name: 'OBJECT' },
         { type: 'field_input', name: 'KEY', text: 'name' },
@@ -265,7 +245,7 @@ export function defineJavaScriptBlocks(): void {
       previousStatement: null,
       nextStatement: null,
       style: 'object_blocks',
-      tooltip: '通过方括号语法新增或修改对象属性。',
+      tooltip: '用英文句点分隔属性层级，例如 profile.address.city，可读取对象后逐层赋值；中间层级必须已经存在。',
     },
     {
       type: 'js_console',

@@ -4,6 +4,7 @@ import { javascriptGenerator } from 'blockly/javascript';
 import { defineJavaScriptBlocks } from '../blocks/javascript-blocks';
 import { defineDomBlocks } from '../blocks/dom-blocks';
 import { defineFunctionBlocks } from '../blocks/function-blocks';
+import { defineScopedVariableBlocks } from '../blocks/variable-scope';
 import { defineScriptBlocks } from '../blocks/script-blocks';
 import { registerJavaScriptGenerators } from '../generators/javascript-generators';
 import { registerDomGenerators } from '../generators/dom-generators';
@@ -22,6 +23,7 @@ Blockly.setLocale(localeMessages);
 defineJavaScriptBlocks();
 defineDomBlocks();
 defineFunctionBlocks();
+defineScopedVariableBlocks();
 defineScriptBlocks();
 registerJavaScriptGenerators();
 registerDomGenerators();
@@ -81,7 +83,8 @@ export function generateWorkspaceProgram(workspace: Blockly.Workspace): Generate
   const declaredVariableIds = new Set(
     [...wrappedBlocks]
       .filter((block) => block.type === 'js_variable_declare')
-      .map((block) => String(block.getFieldValue('NAME'))),
+      .map((block) => String(block.getFieldValue('NAME') ?? ''))
+      .filter(Boolean),
   );
   const scripts = scriptBlocks.map((scriptBlock) => {
     // blockToCode 不会自行执行 workspaceToCode 的初始化/收尾，这里显式补齐完整生命周期。

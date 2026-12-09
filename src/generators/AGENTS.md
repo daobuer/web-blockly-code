@@ -7,6 +7,8 @@
 ## 实现规则
 
 - `javascript-generators.ts` 提供变量、动态拼接、动态数组/对象、原始值、原始 JavaScript 表达式、JSON、控制台等生成逻辑；变量定义必须输出说明 let/const 语义的中文注释，拼接逐段使用 `String` 转换，原始表达式使用外层括号保持嵌入优先级。
+- 未命名变量声明直接返回空字符串，不能计算右侧表达式；变量读取必须复核 `isVariableAccessible`，越权或未选择时生成 `undefined`。
+- 对象属性路径由 `objectPropertyPath()` 按英文句点拆分，逐级用 `quote_` 转义并生成方括号访问；例如 `address.city` 生成 `["address"]["city"]`，读取和赋值共用此规则。
 - `function-generators.ts` 提供函数定义/表达式/调用与对象链式调用生成逻辑；函数定义输出包含参数作用域和返回行为的中文文档，对象函数属性输出自身方法注释；自身方法使用方括号，原型方法使用点语法，每层通过参数数组展开传参。
 - `script-generators.ts` 只生成脚本容器的 DO 语句；真实 script 标签由预览运行时逐段创建。
 - `dom-generators.ts` 提供标准 DOM API 生成逻辑，不使用 jQuery 或模拟运行库；动态 CSS 类通过 `CSS.escape` 处理类名，并以字符串连接构造规则，避免值表达式破坏模板字符串。

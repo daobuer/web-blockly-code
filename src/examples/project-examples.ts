@@ -130,9 +130,12 @@ function counterExample(): string {
 /** 数据卡片：把对象和数组格式化后同时输出到 DOM 与控制台。 */
 function profileExample(): string {
   const profile = block('js_object_create',
-    '<mutation items="2"></mutation>'
+    '<mutation items="3"></mutation>'
     + field('KEY0', 'name') + value('VALUE0', text('林小舟'))
-    + field('KEY1', 'role') + value('VALUE1', text('创意开发者')));
+    + field('KEY1', 'role') + value('VALUE1', text('创意开发者'))
+    + field('KEY2', 'address') + value('VALUE2', block('js_object_create',
+      '<mutation items="1"></mutation>'
+      + field('KEY0', 'city') + value('VALUE0', text('上海')))));
   const skills = block('js_array_create',
     '<mutation items="3"></mutation>'
     + value('ITEM0', text('JavaScript'))
@@ -158,6 +161,9 @@ function profileExample(): string {
   const setup = chain([
     declare('profile', 'profile', profile),
     declare('skills', 'skills', skills),
+    // 属性路径使用英文句点分层，这里实际执行 profile.address.city = '杭州'。
+    block('js_object_set', value('OBJECT', profileVariable)
+      + field('KEY', 'address.city') + value('VALUE', text('杭州'))),
     declare('card', 'card', createElement('div')),
     declare('title', 'title', createElement('h2', '我的开发者档案')),
     declare('content', 'content', createElement('p')),
@@ -179,6 +185,7 @@ function profileExample(): string {
   // 后续日志使用独立脚本容器，验证同一预览文档中的多 script 执行顺序。
   return script(setup)
     + script(consoleLog(block('js_object_get', value('OBJECT', profileVariable) + field('KEY', 'name'))))
+    + script(consoleLog(block('js_object_get', value('OBJECT', profileVariable) + field('KEY', 'address.city'))))
     + script(consoleLog(skillsText));
 }
 

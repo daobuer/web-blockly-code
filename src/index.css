@@ -519,13 +519,10 @@ button:disabled {
   stroke: rgb(206 208 199 / 70%);
 }
 
-/* 飞出面板关闭时同步隐藏独立 SVG 滚动条，打开后才允许其显示。 */
+/* 飞出面板保留滚轮、触控板和触摸滚动，但任何状态下都不绘制滚动条轨道与滑块。 */
 .blocklyFlyoutScrollbar {
-  visibility: hidden;
-}
-
-.blockly-container.blockly-flyout-open .blocklyFlyoutScrollbar {
-  visibility: visible;
+  visibility: hidden !important;
+  pointer-events: none;
 }
 
 .blocklyZoom > image,
